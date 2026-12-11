@@ -74,6 +74,16 @@ export function EvalGraph({ review, index, onSelect, height = 88 }: { review: Ga
               <circle key={i} cx={x(i + 1)} cy={y(p.ev)} r={3.5} fill={CLS_META[p.cls].color} stroke="#111" strokeWidth={1} />
             ) : null,
           )}
+          {review.plies.map((p, i) =>
+            i > 0 && p.phase !== review.plies[i - 1].phase ? (
+              <g key={`ph${i}`}>
+                <line x1={x(i)} x2={x(i)} y1={0} y2={height} stroke="rgb(214 168 76 / 0.55)" strokeWidth={1} strokeDasharray="2 3" />
+                <text x={x(i) + 4} y={11} fontSize={8} fill="rgb(214 168 76 / 0.95)">
+                  {p.phase === "middlegame" ? "Middlegame" : "Endgame"}
+                </text>
+              </g>
+            ) : null,
+          )}
           <line x1={x(index)} x2={x(index)} y1={0} y2={height} stroke="var(--gold)" strokeWidth={2} />
         </svg>
       )}

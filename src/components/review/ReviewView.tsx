@@ -6,17 +6,18 @@ import { Chess } from "chess.js";
 import type { Game, Platform } from "@/lib/types";
 import { findCachedGame } from "@/lib/usePlayer";
 import { engineBudget, getEngine } from "@/lib/engine";
-import { CLS_META, reviewGame, type GameReview } from "@/lib/review";
+import { CLS_META, reviewGame, type GameReview, type Phase } from "@/lib/review";
 import { buildPlies } from "@/lib/replay";
 import { cachedReview, puzzlesFromReview, reviewKey } from "@/lib/coach";
 import { addPuzzles, getReview, saveReview, useMe, isMe as isMeFn } from "@/lib/storage";
 import { fmtDate, fmtTimeControl, signed } from "@/lib/format";
 import { Board } from "../board/Board";
+import { Phases, phaseRanges } from "./Phases";
 import { ClassTable, ClsIcon, EvalBar, EvalGraph, explain, fmtEval } from "./parts";
 import { Button, Segmented, TitleBadge } from "../ui";
 import { ArrowLeft, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, External, Flip, Lightbulb, Pause, Play, RotateCcw } from "../icons";
 
-type Tab = "review" | "moves";
+type Tab = "review" | "phases" | "moves";
 
 export function ReviewView({ platform, username, id }: { platform: Platform; username: string; id: string }) {
   const [game, setGame] = useState<Game | null>(() => findCachedGame(platform, id) ?? null);
@@ -80,7 +81,12 @@ function Loaded({ game, platform, username, legend }: { game: Game; platform: Pl
   const [orientation, setOrientation] = useState<"white" | "black">(game.color);
   const [playing, setPlaying] = useState(false);
   const [showBest, setShowBest] = useState(true);
-  const [tab, setTab] = useState<Tab>("review");
+  const [tab, setTab] = useState<Tab>(() => {
+    if (typeof window === "undefined") return "review";
+    const t = new URLSearchParams(window.location.search).get("tab");
+    return t === "phases" || t === "moves" ? t : "review";
+  });
+  const [phase, setPhase] = useState<Phase>("opening");
   const [retry, setRetry] = useState<null | { ply: number; status: "try" | "right" | "wrong"; fen: string; tried?: string }>(null);
   const [sel, setSel] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -147,6 +153,12 @@ function Loaded({ game, platform, username, legend }: { game: Game; platform: Pl
 
   // Swipe left/right on the board to step through moves.
   const touch = useRef<{ x: number; y: number } | null>(null);
+
+  // Keep the phase picker in step with the board.
+  const curPhase = idx > 0 ? review?.plies[idx - 1]?.phase : undefined;
+  useEffect(() => {
+    if (curPhase) setPhase(curPhase);
+  }, [curPhase]);
 
   const cur = idx === 0 ? null : plies[idx - 1];
   const pr = idx > 0 ? review?.plies[idx - 1] : undefined;
@@ -349,7 +361,7 @@ function Loaded({ game, platform, username, legend }: { game: Game; platform: Pl
                     </div>
                     <div className="text-xs text-muted tnum">
                       {Math.ceil(idx / 2)}
-                      {pr.color === "w" ? "." : "..."} · eval {fmtEval(pr.ev, pr.mate)} {pr.clock != null && <>· {Math.round(pr.clock)}s left</>}
+                      {pr.color === "w" ? "." : "..."} · <span className="capitalize">{pr.phase}</span> · eval {fmtEval(pr.ev, pr.mate)} {pr.clock != null && <>· {Math.round(pr.clock)}s left</>}
                     </div>
                   </div>
                 </div>
@@ -381,7 +393,7 @@ function Loaded({ game, platform, username, legend }: { game: Game; platform: Pl
           )}
 
           <div className="py-5">
-            <Segmented value={tab} onChange={setTab} options={[{ value: "review", label: "Review" }, { value: "moves", label: "Moves" }]} />
+            <Segmented value={tab} onChange={setTab} options={[{ value: "review", label: "Summary" }, { value: "phases", label: "By phase" }, { value: "moves", label: "Moves" }]} />
           </div>
 
           {tab === "review" && review && (
@@ -392,18 +404,27 @@ function Loaded({ game, platform, username, legend }: { game: Game; platform: Pl
               </div>
               {meSide && review.complete && (
                 <div>
-                  <div className="eyebrow mb-3">{viewerIsPlayer ? "Your" : `${username}'s`} accuracy by phase</div>
+                  <div className="eyebrow mb-3">{viewerIsPlayer ? "Your" : `${username}'s`} accuracy by phase · tap for details</div>
                   <div className="grid grid-cols-3 gap-3">
                     {(["opening", "middlegame", "endgame"] as const).map((ph) => {
                       const v = meSide.phaseAcc[ph];
                       const tone = v == null ? "var(--faint)" : v >= 85 ? "var(--win)" : v >= 70 ? "var(--gold)" : "var(--loss)";
                       return (
-                        <div key={ph}>
+                        <button
+                          key={ph}
+                          className="text-left"
+                          onClick={() => {
+                            const r = phaseRanges(review)[ph];
+                            setPhase(ph);
+                            setTab("phases");
+                            if (r) go(r.from);
+                          }}
+                        >
                           <div className="text-xl font-semibold tnum" style={{ color: tone }}>
                             {v == null ? "—" : v.toFixed(0)}
                           </div>
-                          <div className="text-xs capitalize text-muted">{ph}</div>
-                        </div>
+                          <div className="text-xs capitalize text-muted underline decoration-line-strong underline-offset-4">{ph}</div>
+                        </button>
                       );
                     })}
                   </div>
@@ -436,7 +457,20 @@ function Loaded({ game, platform, username, legend }: { game: Game; platform: Pl
               </div>
             </div>
           )}
-          {tab === "review" && !review && <div className="text-sm text-muted">Starting engine…</div>}
+          {tab === "phases" && review && (
+            <Phases
+              review={review}
+              phase={phase}
+              onPhase={setPhase}
+              myColor={myColor}
+              myName={username}
+              oppName={game.opponent.username}
+              viewerIsPlayer={viewerIsPlayer}
+              idx={idx}
+              go={go}
+            />
+          )}
+          {tab !== "moves" && !review && <div className="text-sm text-muted">Starting engine…</div>}
 
           {tab === "moves" && (
             <div ref={listRef} className="grid grid-cols-[36px_1fr_1fr] gap-y-0.5 pb-6 font-mono text-sm">

@@ -179,7 +179,7 @@ function Hub({ me }: { me: Me }) {
       <section className="mt-10">
         <div className="kicker">Your path</div>
         <ol className="mt-3 divide-y divide-line border-y border-line">
-          <Step n={1} href="/games" icon={<Zap />} title="Review your games" sub={lastReview ? "Last game reviewed" : "Find out why you won or lost"} done={!!lastReview} />
+          <Step n={1} href="/games" icon={<Zap />} title="Review your games" sub={lastReview ? "Last game reviewed" : "See your mistakes in each phase"} done={!!lastReview} />
           <Step n={2} href="/train" icon={<Target />} title="Fix your mistakes" sub={due ? `${due} puzzle${due > 1 ? "s" : ""} waiting` : puzzles.length ? "All caught up today" : "Built from your reviewed games"} done={puzzles.length > 0 && !due} hot={due > 0} />
           <Step n={3} href="/train?tab=openings" icon={<Book />} title="Learn the plans" sub="Openings, middlegames and endgames, with a coach" />
           <Step n={4} href="/legends" icon={<Trophy />} title="Think like a legend" sub="Guess the moves of Tal, Fischer, Kasparov…" />
