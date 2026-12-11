@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.chesslens.app",
+      "sha256_cert_fingerprints": ["E4:83:DE:D4:A1:5A:F9:64:87:D8:4E:9D:18:E3:9B:0C:F6:E1:39:B3:54:13:38:D0:5E:17:7C:1F:2C:AC:8E:D7"]
+    }
+  }
+]

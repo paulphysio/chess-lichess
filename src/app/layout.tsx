@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { BottomNav, TopBar } from "@/components/shell/Shell";
+import { SwRegister } from "@/components/shell/SwRegister";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <div className="glow" aria-hidden />
+        <SwRegister />
         <TopBar />
         <main className="pb-nav flex-1">{children}</main>
         <footer className="mx-auto hidden w-full max-w-6xl justify-between gap-4 px-6 pb-10 text-xs text-faint md:flex">
