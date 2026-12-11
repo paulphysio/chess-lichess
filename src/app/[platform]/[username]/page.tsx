@@ -11,7 +11,9 @@ export async function generateMetadata({ params }: PageProps<"/[platform]/[usern
   const { platform, username } = await params;
   const name = decodeURIComponent(username);
   const label = PLATFORM_LABEL[platform as Platform] ?? platform;
-  return { title: `${name} on ${label}`, description: `Ratings, openings, habits, engine reviews and coaching for ${name} on ${label}.` };
+  const title = `${name} · ${label} stats & game reviews`;
+  const description = `Ratings, form, favourite openings, habits and engine-reviewed games for ${name} on ${label}.`;
+  return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
 }
 
 export default async function PlayerPage({ params }: PageProps<"/[platform]/[username]">) {

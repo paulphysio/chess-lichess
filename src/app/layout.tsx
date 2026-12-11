@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   description:
     "Free game review with Stockfish, puzzles built from your own mistakes, a personal coach and deep stats for any Chess.com or Lichess player.",
   appleWebApp: { capable: true, title: "ChessLens", statusBarStyle: "black-translucent" },
+  applicationName: "ChessLens",
+  openGraph: { type: "website", siteName: "ChessLens", title: "ChessLens — think like a grandmaster", description: "Free engine reviews of every game, a personal coach and puzzles built from your own mistakes." },
+  twitter: { card: "summary_large_image", title: "ChessLens — think like a grandmaster", description: "Free engine reviews of every game, a personal coach and puzzles built from your own mistakes." },
 };
 
 export const viewport: Viewport = { themeColor: "#0b0c0e", viewportFit: "cover", width: "device-width", initialScale: 1 };

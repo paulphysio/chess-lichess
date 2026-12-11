@@ -112,12 +112,19 @@ export interface Puzzle {
   attempts: number;
   solved: number;
   swing: number; // win% lost by the real move
+  refute?: string[]; // how the played move is punished (SAN)
+  prevFen?: string; // position before the opponent's last move
+  prevSan?: string; // opponent's last move
+  prevUci?: string;
+  color?: "w" | "b";
 }
 const BOX_DAYS = [0, 1, 3, 7, 16, 35];
 export const usePuzzles = (owner: string) => useStored<Puzzle[]>(`puzzles:${owner}`, []);
 export const getPuzzles = (owner: string) => read<Puzzle[]>(`puzzles:${owner}`, []);
 export function addPuzzles(owner: string, ps: Puzzle[]) {
-  const list = getPuzzles(owner);
+  const fresh = new Map(ps.map((p) => [p.id, p]));
+  // keep progress on known puzzles but refresh their teaching data
+  const list = getPuzzles(owner).map((p) => { const n = fresh.get(p.id); return n ? { ...n, box: p.box, due: p.due, attempts: p.attempts, solved: p.solved } : p; });
   const ids = new Set(list.map((p) => p.id));
   const merged = [...list, ...ps.filter((p) => !ids.has(p.id))];
   // keep the most instructive 300

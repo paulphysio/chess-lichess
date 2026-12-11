@@ -21,6 +21,8 @@ export interface BoardProps {
   selected?: string | null;
   onSquareClick?: (square: string) => void;
   hints?: string[];
+  /** highlight rings: square -> color */
+  marks?: Record<string, string>;
   id?: string;
   rounded?: boolean;
 }
@@ -31,7 +33,7 @@ function squarePos(square: string, orientation: "white" | "black") {
   return orientation === "white" ? { x: f, y: 8 - r } : { x: 7 - f, y: r - 1 };
 }
 
-export function Board({ fen, orientation = "white", lastMove, check, arrows, badge, onMove, selected, onSquareClick, hints, id = "board", rounded = true }: BoardProps) {
+export function Board({ fen, orientation = "white", lastMove, check, arrows, badge, onMove, selected, onSquareClick, hints, marks, id = "board", rounded = true }: BoardProps) {
   const squareStyles: Record<string, React.CSSProperties> = {};
   if (lastMove) {
     squareStyles[lastMove.from] = { background: "rgb(232 180 79 / 0.38)" };
@@ -39,6 +41,7 @@ export function Board({ fen, orientation = "white", lastMove, check, arrows, bad
   }
   if (selected) squareStyles[selected] = { background: "rgb(96 165 250 / 0.5)" };
   for (const h of hints ?? []) squareStyles[h] = { ...squareStyles[h], backgroundImage: "radial-gradient(circle, rgb(0 0 0 / 0.28) 22%, transparent 24%)" };
+  for (const [sq, col] of Object.entries(marks ?? {})) squareStyles[sq] = { ...squareStyles[sq], boxShadow: `inset 0 0 0 4px ${col}`, backgroundImage: `radial-gradient(circle, ${col}55 0%, transparent 70%)` };
   if (check) squareStyles[check] = { background: "radial-gradient(circle, rgb(248 113 113 / 0.95) 0%, rgb(248 113 113 / 0.45) 45%, transparent 72%)" };
 
   const pos = badge ? squarePos(badge.square, orientation) : null;

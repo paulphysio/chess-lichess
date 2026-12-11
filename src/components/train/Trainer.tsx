@@ -5,17 +5,55 @@ import { useMemo, useState } from "react";
 import { Chess } from "chess.js";
 import type { Me, Puzzle } from "@/lib/storage";
 import { gradePuzzle, usePuzzles } from "@/lib/storage";
+import { LESSON, diagnose, explainBest, hints as makeHints, opponentError } from "@/lib/teach";
+import { getEngine } from "@/lib/engine";
+import { pvToSan } from "@/lib/review";
 import { Board } from "../board/Board";
 import { Button, Meter, Segmented, Stat } from "../ui";
-import { ArrowRight, Check, Lightbulb, RotateCcw, X, Zap } from "../icons";
+import { ArrowRight, Book, Check, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, X, Zap } from "../icons";
+import { OpeningTrainer } from "./OpeningTrainer";
 
-type Status = "try" | "right" | "wrong" | "shown";
+type Status = "try" | "checking" | "right" | "wrong" | "shown";
 
 export function Trainer({ me }: { me: Me }) {
+  const [tab, setTab] = useState<"mistakes" | "openings">(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "openings" ? "openings" : "mistakes",
+  );
+  return (
+    <div className="mx-auto max-w-5xl px-4 sm:px-6">
+      <header className="pt-8 sm:pt-12">
+        <div className="kicker">Train</div>
+        <h1 className="mt-2 font-display text-[40px] leading-[1.02] tracking-tight sm:text-6xl">
+          {tab === "mistakes" ? (
+            <>
+              Your mistakes, <span className="gold-text italic">fixed</span>.
+            </>
+          ) : (
+            <>
+              Openings you <span className="gold-text italic">understand</span>.
+            </>
+          )}
+        </h1>
+        <div className="mt-5">
+          <Segmented
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "mistakes", label: "My mistakes" },
+              { value: "openings", label: "Openings" },
+            ]}
+          />
+        </div>
+      </header>
+      {tab === "mistakes" ? <Mistakes me={me} /> : <OpeningTrainer me={me} />}
+    </div>
+  );
+}
+
+function Mistakes({ me }: { me: Me }) {
   const owner = `${me.platform}:${me.username.toLowerCase()}`;
   const all = usePuzzles(owner);
   const [mode, setMode] = useState<"due" | "all">("due");
-  // freeze the queue for the session so grading doesn't reshuffle it
   const [session] = useState(() => Date.now());
   const queue = useMemo(() => {
     const list = mode === "due" ? all.filter((p) => p.due <= session) : [...all];
@@ -24,132 +62,161 @@ export function Trainer({ me }: { me: Me }) {
   const [pos, setPos] = useState(0);
   const [streak, setStreak] = useState(0);
   const [solvedNow, setSolvedNow] = useState(0);
-
   const due = all.filter((p) => p.due <= Date.now()).length;
   const mastered = all.filter((p) => p.box >= 4).length;
   const puzzle = all.find((p) => p.id === queue[pos]);
 
-  return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6">
-      <header className="pt-8 sm:pt-12">
-        <div className="kicker">Train</div>
-        <h1 className="mt-2 font-display text-[40px] leading-[1.02] tracking-tight sm:text-6xl">
-          Your mistakes, <span className="gold-text italic">fixed</span>.
-        </h1>
-        <p className={`mt-3 max-w-xl text-muted ${all.length ? "hidden sm:block" : ""}`}>Every position here comes from your own games. Find the move you missed. Get it right and it comes back later; miss it and you&apos;ll see it again tomorrow.</p>
-      </header>
-
-      {all.length === 0 ? (
-        <div className="mt-10 border-t border-line pt-10">
-          <div className="flex items-start gap-4">
-            <Zap className="mt-1 h-6 w-6 shrink-0 text-gold" />
-            <div>
-              <div className="text-lg font-semibold">No puzzles yet</div>
-              <p className="mt-1 max-w-md text-sm text-muted">Review a game or run a deep scan from Coach. Each mistake you made becomes a puzzle here automatically.</p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Button href="/coach">Run deep scan</Button>
-                <Button href="/games" variant="ghost">
-                  Review a game
-                </Button>
-              </div>
+  if (all.length === 0)
+    return (
+      <div className="mt-8 border-t border-line pt-8">
+        <p className="max-w-xl text-muted">Every position here comes from your own games. You&apos;ll see what went wrong, get clues about what to look for, and learn why the right move works.</p>
+        <div className="mt-8 flex items-start gap-4">
+          <Zap className="mt-1 h-6 w-6 shrink-0 text-gold" />
+          <div>
+            <div className="text-lg font-semibold">No positions yet</div>
+            <p className="mt-1 max-w-md text-sm text-muted">Review a game or run a deep scan from Coach. Each mistake you made becomes a lesson here automatically.</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Button href="/coach">Run deep scan</Button>
+              <Button href="/games" variant="ghost">
+                Review a game
+              </Button>
             </div>
           </div>
         </div>
-      ) : (
-        <>
-          <div className="mt-8 grid grid-cols-3 gap-4 border-y border-line py-5">
-            <Stat label="Due now" value={due} accent={due ? "var(--gold)" : undefined} />
-            <Stat label="Collected" value={all.length} />
-            <Stat label="Mastered" value={mastered} accent="var(--win)" />
-          </div>
-          <div className="mt-5 flex items-center gap-3">
-            <Segmented
-              size="sm"
-              value={mode}
-              onChange={(m) => {
-                setMode(m);
-                setPos(0);
-              }}
-              options={[
-                { value: "due", label: "Due", count: due },
-                { value: "all", label: "Practice all", count: all.length },
-              ]}
-            />
-            {streak > 1 && <span className="ml-auto text-sm font-semibold text-gold">🔥 {streak} in a row</span>}
-          </div>
+      </div>
+    );
 
-          {puzzle ? (
-            <PuzzleView
-              key={puzzle.id + pos}
-              p={puzzle}
-              me={me}
-              index={pos}
-              total={queue.length}
-              onGraded={(ok) => {
-                gradePuzzle(owner, puzzle.id, ok);
-                setStreak((s) => (ok ? s + 1 : 0));
-                if (ok) setSolvedNow((n) => n + 1);
-              }}
-              onNext={() => setPos((x) => x + 1)}
-            />
-          ) : (
-            <div className="py-16 text-center">
-              <div className="font-display text-4xl">
-                {pos > 0 ? (
-                  <>
-                    Session done<span className="text-gold">.</span>
-                  </>
-                ) : (
-                  "All caught up"
-                )}
-              </div>
-              <p className="mt-2 text-muted">
-                {pos > 0 ? `${solvedNow}/${pos} solved. ` : ""}
-                {mode === "due" ? "Nothing else is due. Practise everything, or play and review more games." : ""}
-              </p>
-              <div className="mt-6 flex justify-center gap-3">
-                {mode === "due" && (
-                  <Button
-                    onClick={() => {
-                      setMode("all");
-                      setPos(0);
-                    }}
-                  >
-                    Practise all
-                  </Button>
-                )}
-                <Button href="/games" variant="ghost">
-                  Review games
-                </Button>
-              </div>
-            </div>
-          )}
-        </>
+  return (
+    <>
+      <div className="mt-6 grid grid-cols-3 gap-4 border-y border-line py-4">
+        <Stat label="Due now" value={due} accent={due ? "var(--gold)" : undefined} />
+        <Stat label="Collected" value={all.length} />
+        <Stat label="Mastered" value={mastered} accent="var(--win)" />
+      </div>
+      <div className="mt-4 flex items-center gap-3">
+        <Segmented
+          size="sm"
+          value={mode}
+          onChange={(m) => {
+            setMode(m);
+            setPos(0);
+          }}
+          options={[
+            { value: "due", label: "Due", count: due },
+            { value: "all", label: "Practise all", count: all.length },
+          ]}
+        />
+        {streak > 1 && <span className="ml-auto text-sm font-semibold text-gold">🔥 {streak} in a row</span>}
+      </div>
+
+      {puzzle ? (
+        <PuzzleView
+          key={puzzle.id + pos}
+          p={puzzle}
+          me={me}
+          index={pos}
+          total={queue.length}
+          onGraded={(ok) => {
+            gradePuzzle(owner, puzzle.id, ok);
+            setStreak((s) => (ok ? s + 1 : 0));
+            if (ok) setSolvedNow((n) => n + 1);
+          }}
+          onNext={() => setPos((x) => x + 1)}
+        />
+      ) : (
+        <div className="py-16 text-center">
+          <div className="font-display text-4xl">{pos > 0 ? "Session done." : "All caught up"}</div>
+          <p className="mt-2 text-muted">
+            {pos > 0 ? `${solvedNow}/${pos} solved. ` : ""}
+            {mode === "due" ? "Nothing else is due today." : ""}
+          </p>
+          <div className="mt-6 flex justify-center gap-3">
+            {mode === "due" && (
+              <Button
+                onClick={() => {
+                  setMode("all");
+                  setPos(0);
+                }}
+              >
+                Practise all
+              </Button>
+            )}
+            <Button href="/train?tab=openings" variant="ghost">
+              <Book className="h-4 w-4" /> Train openings
+            </Button>
+          </div>
+        </div>
       )}
-    </div>
+    </>
   );
 }
 
+const HINT_COLOR = "#e8b44f";
+
 function PuzzleView({ p, me, index, total, onGraded, onNext }: { p: Puzzle; me: Me; index: number; total: number; onGraded: (ok: boolean) => void; onNext: () => void }) {
-  const chess = useMemo(() => new Chess(p.fen), [p.fen]);
-  const turn = chess.turn() === "w" ? "white" : "black";
+  const start = useMemo(() => new Chess(p.fen), [p.fen]);
+  const turn = start.turn() === "w" ? "white" : "black";
+  const best = p.solution[0];
+  const clues = useMemo(() => makeHints(p.fen, best, p.solutionSan), [p.fen, best, p.solutionSan]);
+  const story = useMemo(
+    () => ({
+      opp: opponentError(p.prevFen, p.prevSan, best, p.solutionSan),
+      diag: diagnose(p.fen, p.played, p.refute),
+      why: explainBest(p.fen, best, p.solutionSan),
+    }),
+    [p, best],
+  );
   const [fen, setFen] = useState(p.fen);
   const [status, setStatus] = useState<Status>("try");
+  const [clueLevel, setClueLevel] = useState(1); // the first clue (the idea) is always shown
   const [tries, setTries] = useState(0);
-  const [tried, setTried] = useState<string | null>(null);
-  const [last, setLast] = useState<{ from: string; to: string } | undefined>();
+  const [tried, setTried] = useState<{ san: string; why?: string } | null>(null);
+  const [last, setLast] = useState<{ from: string; to: string } | undefined>(p.prevUci ? { from: p.prevUci.slice(0, 2), to: p.prevUci.slice(2, 4) } : undefined);
   const [sel, setSel] = useState<string | null>(null);
-  const [hint, setHint] = useState(false);
-  const best = p.solution[0];
+  const [step, setStep] = useState(0);
+  const [alt, setAlt] = useState(false);
+  const [graded, setGraded] = useState(false);
 
-  const hints = useMemo(() => {
+  const grade = (ok: boolean) => {
+    if (graded) return;
+    setGraded(true);
+    onGraded(ok);
+  };
+
+  const legalTargets = useMemo(() => {
     if (status !== "try" || !sel) return [];
     try {
-      return new Chess(p.fen).moves({ square: sel as never, verbose: true }).map((m) => m.to);
+      return new Chess(p.fen).moves({ square: sel as never, verbose: true }).map((m) => m.to as string);
     } catch {
       return [];
     }
   }, [sel, status, p.fen]);
+
+  const lineFens = useMemo(() => {
+    const c = new Chess(p.fen);
+    const out: { fen: string; from: string; to: string; san: string }[] = [];
+    for (const s of p.solutionSan) {
+      try {
+        const m = c.move(s);
+        out.push({ fen: c.fen(), from: m.from, to: m.to, san: m.san });
+      } catch {
+        break;
+      }
+    }
+    return out;
+  }, [p.fen, p.solutionSan]);
+
+  const goStep = (i: number) => {
+    const k = Math.max(0, Math.min(lineFens.length, i));
+    setStep(k);
+    if (k === 0) {
+      setFen(p.fen);
+      setLast(undefined);
+    } else {
+      setFen(lineFens[k - 1].fen);
+      setLast({ from: lineFens[k - 1].from, to: lineFens[k - 1].to });
+    }
+  };
 
   const attempt = (from: string, to: string) => {
     if (status !== "try") return false;
@@ -163,23 +230,52 @@ function PuzzleView({ p, me, index, total, onGraded, onNext }: { p: Puzzle; me: 
     setSel(null);
     setFen(c.fen());
     setLast({ from, to });
-    setTried(mv.san);
-    const ok = mv.lan.slice(0, 4) === best.slice(0, 4) || c.isCheckmate();
-    if (ok) {
+    if (mv.lan.slice(0, 4) === best.slice(0, 4) || c.isCheckmate()) {
+      setTried({ san: mv.san });
       setStatus("right");
-      onGraded(tries === 0 && !hint);
-    } else {
-      setTries((t) => t + 1);
-      setStatus("wrong");
+      setStep(1);
+      grade(tries === 0 && clueLevel <= 2);
+      return true;
     }
+    // Ask the engine: is it an equally good alternative? If not, how is it punished?
+    setStatus("checking");
+    const solver = start.turn();
+    const eng = getEngine();
+    const pov = (l: { cp?: number; mate?: number } | undefined) => {
+      const white = l?.mate != null ? (l.mate > 0 ? 10000 : -10000) : (l?.cp ?? 0);
+      return solver === "w" ? white : -white;
+    };
+    eng
+      .analyse(p.fen, { depth: 12, movetime: 700 })
+      .then(async (b) => {
+        const a = await eng.analyse(c.fen(), { depth: 12, movetime: 700 });
+        const bestScore = pov(b.lines[0]);
+        const gotScore = pov(a.lines[0]);
+        if (gotScore >= bestScore - 40 || (bestScore > 600 && gotScore > 500)) {
+          setAlt(true);
+          setTried({ san: mv.san });
+          setStatus("right");
+          grade(tries === 0 && clueLevel <= 2);
+          return;
+        }
+        const refute = pvToSan(c.fen(), a.lines[0]?.pv ?? [], 4);
+        setTried({ san: mv.san, why: diagnose(p.fen, mv.san, refute) });
+        setTries((t) => t + 1);
+        setStatus("wrong");
+      })
+      .catch(() => {
+        setTried({ san: mv.san });
+        setTries((t) => t + 1);
+        setStatus("wrong");
+      });
     return true;
   };
 
   const onSquare = (sq: string) => {
     if (status !== "try") return;
-    if (sel && (hints as string[]).includes(sq)) return void attempt(sel, sq);
+    if (sel && legalTargets.includes(sq)) return void attempt(sel, sq);
     const piece = new Chess(p.fen).get(sq as never);
-    setSel(piece && piece.color === chess.turn() ? sq : null);
+    setSel(piece && piece.color === start.turn() ? sq : null);
   };
 
   const reset = () => {
@@ -187,37 +283,27 @@ function PuzzleView({ p, me, index, total, onGraded, onNext }: { p: Puzzle; me: 
     setLast(undefined);
     setStatus("try");
     setTried(null);
+    setClueLevel((l) => Math.min(clues.length, Math.max(l, 2)));
   };
   const reveal = () => {
-    setFen(p.fen);
-    setLast(undefined);
+    grade(false);
     setStatus("shown");
-    onGraded(false);
+    goStep(1);
   };
 
-  const showArrow = status === "shown" || status === "right" || hint;
-  const parts = p.id.split(":");
-  const ply = Number(parts[parts.length - 1]);
+  const done = status === "right" || status === "shown";
+  const marks: Record<string, string> = {};
+  if (status === "try" || status === "wrong") {
+    if (clueLevel >= 2 && clues[1]?.square) marks[clues[1].square] = HINT_COLOR;
+    if (clueLevel >= 3 && clues[2]?.square) marks[clues[2].square] = "#60a5fa";
+  }
+  const arrows = done && step === 1 && !alt ? [{ from: best.slice(0, 2), to: best.slice(2, 4), color: "rgb(52 211 153 / 0.85)" }] : [];
+  const ply = Number(p.id.split(":").pop());
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,560px)_1fr] lg:gap-10">
-      <div className="-mx-4 sm:mx-0">
-        <Board
-          id="trainer"
-          fen={fen}
-          orientation={turn}
-          lastMove={last}
-          rounded={false}
-          arrows={showArrow ? [{ from: best.slice(0, 2), to: best.slice(2, 4), color: status === "right" ? "rgb(52 211 153 / 0.85)" : "rgb(232 180 79 / 0.85)" }] : []}
-          onMove={status === "try" ? attempt : undefined}
-          onSquareClick={onSquare}
-          selected={sel}
-          hints={hints}
-        />
-      </div>
-
-      <div className="flex flex-col">
-        <div className="flex items-center gap-3 text-xs text-muted">
+    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,540px)_1fr] lg:gap-10">
+      <div>
+        <div className="mb-3 flex items-center gap-3 text-xs text-muted">
           <span className="tnum">
             {index + 1} / {total}
           </span>
@@ -226,79 +312,118 @@ function PuzzleView({ p, me, index, total, onGraded, onNext }: { p: Puzzle; me: 
           </div>
           <span className="rounded-full bg-surface px-2.5 py-1">{p.theme}</span>
         </div>
+        <div className="-mx-4 sm:mx-0">
+          <Board
+            id="trainer"
+            fen={fen}
+            orientation={turn}
+            lastMove={last}
+            rounded={false}
+            arrows={arrows}
+            marks={marks}
+            onMove={status === "try" ? attempt : undefined}
+            onSquareClick={onSquare}
+            selected={sel}
+            hints={legalTargets}
+          />
+        </div>
+        {done && lineFens.length > 1 && (
+          <div className="mt-3 flex items-center gap-2">
+            <button onClick={() => goStep(step - 1)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface" aria-label="Back">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <div className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto font-mono text-sm">
+              {lineFens.map((m, i) => (
+                <button key={i} onClick={() => goStep(i + 1)} className={`shrink-0 rounded-md px-2 py-1 ${step === i + 1 ? "bg-gold/20 text-gold" : "text-muted"}`}>
+                  {m.san}
+                </button>
+              ))}
+            </div>
+            <button onClick={() => goStep(step + 1)} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface" aria-label="Forward">
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+      </div>
 
-        <div className="mt-6 flex items-center gap-3">
-          <span className={`h-4 w-4 rounded-full ring-2 ring-line-strong ${turn === "white" ? "bg-[#eceae4]" : "bg-[#24272c]"}`} />
+      <div className="flex min-w-0 flex-col">
+        <div className="flex items-center gap-3">
+          <span className={`h-4 w-4 shrink-0 rounded-full ring-2 ring-line-strong ${turn === "white" ? "bg-[#eceae4]" : "bg-[#24272c]"}`} />
           <span className="font-display text-3xl tracking-tight">
-            {status === "right" ? "Correct!" : status === "wrong" ? "Not quite" : status === "shown" ? "The answer" : `${turn === "white" ? "White" : "Black"} to play`}
+            {status === "right" ? (alt ? "That works too!" : "Correct!") : status === "wrong" ? "Not quite" : status === "shown" ? "Here's the idea" : status === "checking" ? "Checking your move…" : `${turn === "white" ? "White" : "Black"} to play`}
           </span>
         </div>
 
-        <div className="mt-3 min-h-[96px] text-[15px] leading-relaxed">
-          {status === "try" && (
+        <div className="mt-5 space-y-3 text-[15px] leading-relaxed">
+          {story.opp && (
             <p className="text-muted">
-              In the game you played <span className="font-mono font-semibold text-loss">{p.played}</span> here
-              {p.swing >= 25 ? ", a serious mistake" : ""}. Find the better move.
+              <span className="font-semibold text-text">Their mistake. </span>
+              {story.opp}
             </p>
           )}
-          {status === "wrong" && (
-            <p className="text-muted">
-              <span className="font-mono font-semibold text-loss">{tried}</span> isn&apos;t the best. Look for checks, captures and threats first.
-            </p>
-          )}
-          {(status === "right" || status === "shown") && (
-            <div className="fade">
-              <p>
-                {status === "right" ? (
-                  <>
-                    <span className="font-mono font-semibold text-win">{tried}</span> is the move.
-                  </>
-                ) : (
-                  <>
-                    The best move was <span className="font-mono font-semibold text-win">{p.solutionSan[0]}</span>.
-                  </>
-                )}
-              </p>
-              {p.solutionSan.length > 1 && (
-                <p className="mt-2 text-sm text-muted">
-                  Main line: <span className="font-mono text-text">{p.solutionSan.join(" ")}</span>
-                </p>
-              )}
-            </div>
-          )}
+          <p className="text-muted">
+            <span className="font-semibold text-loss">What went wrong. </span>
+            {story.diag}
+          </p>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-3">
-          {status === "try" && (
-            <>
-              {!hint && (
-                <Button variant="ghost" onClick={() => setHint(true)}>
-                  <Lightbulb className="h-4 w-4" /> Hint
+        {!done && (
+          <div className="mt-5 border-t border-line pt-5">
+            <div className="eyebrow mb-3 flex items-center gap-2">
+              <Lightbulb className="h-3.5 w-3.5 text-gold" /> What to look for
+            </div>
+            <ol className="space-y-2.5">
+              {clues.slice(0, clueLevel).map((c, i) => (
+                <li key={i} className="fade flex gap-3 text-[15px]">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold/15 text-[11px] font-bold text-gold">{i + 1}</span>
+                  <span>{c.text}</span>
+                </li>
+              ))}
+            </ol>
+            {status === "wrong" && tried && (
+              <div className="fade mt-4 rounded-xl bg-loss/10 p-4 text-sm">
+                <div className="font-semibold text-loss">{tried.san} doesn&apos;t work</div>
+                {tried.why && <p className="mt-1 text-muted">{tried.why}</p>}
+              </div>
+            )}
+            <div className="mt-5 flex flex-wrap gap-3">
+              {status === "wrong" && (
+                <Button onClick={reset}>
+                  <RotateCcw className="h-4 w-4" /> Try again
                 </Button>
               )}
-              <Button variant="quiet" onClick={reveal}>
-                Show answer
-              </Button>
-            </>
-          )}
-          {status === "wrong" && (
-            <>
-              <Button onClick={reset}>
-                <RotateCcw className="h-4 w-4" /> Try again
-              </Button>
-              <Button variant="quiet" onClick={reveal}>
-                Show answer
-              </Button>
-            </>
-          )}
-          {(status === "right" || status === "shown") && (
-            <Button onClick={onNext} size="lg">
-              Next <ArrowRight className="h-4 w-4" />
-            </Button>
-          )}
-        </div>
+              {clueLevel < clues.length && (status === "try" || status === "wrong") && (
+                <Button variant="ghost" onClick={() => setClueLevel((l) => l + 1)}>
+                  <Lightbulb className="h-4 w-4" /> Another clue
+                </Button>
+              )}
+              {(status === "try" || status === "wrong") && (
+                <Button variant="quiet" onClick={reveal}>
+                  Show me
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
 
-        <div className="mt-auto flex items-center gap-4 border-t border-line pt-4 text-xs text-muted lg:mt-10">
+        {done && (
+          <div className="fade mt-5 border-t border-line pt-5">
+            <div className="eyebrow mb-2 text-win">Why it works</div>
+            <p className="text-[15px] leading-relaxed">{alt ? `${tried?.san} is just as strong as the engine's choice, ${p.solutionSan[0]}. ${story.why}` : story.why}</p>
+            {lineFens.length > 1 && <p className="mt-2 text-sm text-muted">Step through the line under the board to see how it plays out.</p>}
+            <div className="mt-5 rounded-xl bg-gold/10 p-4">
+              <div className="eyebrow text-gold">Remember</div>
+              <p className="mt-1 text-sm">{LESSON[p.theme] ?? LESSON["Missed tactic"]}</p>
+            </div>
+            <div className="mt-5">
+              <Button onClick={onNext} size="lg">
+                Next position <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-8 flex items-center gap-4 border-t border-line pt-4 text-xs text-muted">
           <span className="flex items-center gap-1.5">
             {p.solved > 0 ? <Check className="h-3.5 w-3.5 text-win" /> : <X className="h-3.5 w-3.5 text-faint" />}
             Solved {p.solved}/{p.attempts}

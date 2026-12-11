@@ -67,6 +67,11 @@ export function puzzlesFromReview(review: GameReview, game: Game, platform: Plat
       attempts: 0,
       solved: 0,
       swing: p.loss,
+      refute: p.refute,
+      prevFen: i > 0 ? fens[i - 1] : undefined,
+      prevSan: i > 0 ? review.plies[i - 1].san : undefined,
+      prevUci: i > 0 ? review.plies[i - 1].uci : undefined,
+      color: p.color,
     });
   });
   return out;
@@ -330,8 +335,8 @@ export function buildPlan(input: {
         why: `${t.n} of your mistakes in the last ${report.games} games were "${t.theme.toLowerCase()}".`,
         drill: d.drill,
         minutes: 15,
-        href: t.theme === "Opening error" ? `/${input.platform}/${encodeURIComponent(input.username)}?tab=openings` : undefined,
-        cta: t.theme === "Opening error" ? "Open openings" : undefined,
+        href: t.theme === "Opening error" ? "/train?tab=openings" : undefined,
+        cta: t.theme === "Opening error" ? "Train openings" : undefined,
       });
     }
     if (report.failedConversions.length >= 2)
