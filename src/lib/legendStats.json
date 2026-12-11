@@ -82,5 +82,119 @@
     "oppAcc": 96.3,
     "brilliant": 0,
     "plies": 57
+  },
+  "paulsen-morphy": {
+    "acc": 94.5,
+    "oppAcc": 88.3,
+    "brilliant": 0,
+    "plies": 56
+  },
+  "zukertort-blackburne": {
+    "acc": 96.9,
+    "oppAcc": 92.9,
+    "brilliant": 0,
+    "plies": 65
+  },
+  "rotlewi-rubinstein": {
+    "acc": 99,
+    "oppAcc": 92.6,
+    "brilliant": 0,
+    "plies": 50
+  },
+  "levitsky-marshall": {
+    "acc": 95.5,
+    "oppAcc": 88.2,
+    "brilliant": 0,
+    "plies": 46
+  },
+  "bernstein-capablanca": {
+    "acc": 97.9,
+    "oppAcc": 90.4,
+    "brilliant": 0,
+    "plies": 58
+  },
+  "lasker-capablanca": {
+    "acc": 97.1,
+    "oppAcc": 94,
+    "brilliant": 0,
+    "plies": 83
+  },
+  "samisch-nimzowitsch": {
+    "acc": 95.3,
+    "oppAcc": 87.8,
+    "brilliant": 0,
+    "plies": 50
+  },
+  "bogoljubov-alekhine": {
+    "acc": 92.9,
+    "oppAcc": 92.6,
+    "brilliant": 0,
+    "plies": 106
+  },
+  "torre-lasker": {
+    "acc": 95.7,
+    "oppAcc": 89.5,
+    "brilliant": 0,
+    "plies": 85
+  },
+  "botvinnik-portisch": {
+    "acc": 98.5,
+    "oppAcc": 93.2,
+    "brilliant": 0,
+    "plies": 51
+  },
+  "polugaevsky-nezhmetdinov": {
+    "acc": 90.4,
+    "oppAcc": 86.3,
+    "brilliant": 0,
+    "plies": 66
+  },
+  "spassky-bronstein": {
+    "acc": 94.5,
+    "oppAcc": 86.4,
+    "brilliant": 0,
+    "plies": 45
+  },
+  "larsen-spassky": {
+    "acc": 99.2,
+    "oppAcc": 89.8,
+    "brilliant": 0,
+    "plies": 34
+  },
+  "fischer-benko": {
+    "acc": 98.7,
+    "oppAcc": 88.8,
+    "brilliant": 0,
+    "plies": 41
+  },
+  "byrne-fischer-63": {
+    "acc": 99.3,
+    "oppAcc": 93.2,
+    "brilliant": 0,
+    "plies": 42
+  },
+  "fischer-fine": {
+    "acc": 97.9,
+    "oppAcc": 88.8,
+    "brilliant": 0,
+    "plies": 33
+  },
+  "kasparov-portisch": {
+    "acc": 99.5,
+    "oppAcc": 94.2,
+    "brilliant": 0,
+    "plies": 69
+  },
+  "short-timman": {
+    "acc": 95.4,
+    "oppAcc": 94.7,
+    "brilliant": 0,
+    "plies": 67
+  },
+  "aronian-anand": {
+    "acc": 98.7,
+    "oppAcc": 91.9,
+    "brilliant": 0,
+    "plies": 46
   }
 }

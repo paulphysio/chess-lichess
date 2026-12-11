@@ -9,7 +9,7 @@ import { engineBudget, getEngine } from "@/lib/engine";
 import { CLS_META, reviewGame, type GameReview, type Phase } from "@/lib/review";
 import { buildPlies } from "@/lib/replay";
 import { cachedReview, puzzlesFromReview, reviewKey } from "@/lib/coach";
-import { addPuzzles, getReview, saveReview, useMe, isMe as isMeFn } from "@/lib/storage";
+import { addPuzzles, saveReview, useMe, isMe as isMeFn } from "@/lib/storage";
 import { fmtDate, fmtTimeControl, signed } from "@/lib/format";
 import { Board } from "../board/Board";
 import { Phases, phaseRanges } from "./Phases";
@@ -69,8 +69,7 @@ function Loaded({ game, platform, username, legend }: { game: Game; platform: Pl
   const viewerIsPlayer = isMeFn(me, platform, username);
   const { start, plies } = useMemo(() => buildPlies(game.moves, game.initialFen), [game]);
   const [review, setReview] = useState<GameReview | null>(() => {
-    const r = getReview<GameReview>(reviewKey(platform, game.id));
-    return r && r.v === 3 && r.complete ? r : null;
+    return cachedReview(platform, game);
   });
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [idx, setIdx] = useState(() => {

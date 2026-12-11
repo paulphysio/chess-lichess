@@ -1,6 +1,7 @@
 "use client";
 
 import { Chessboard } from "react-chessboard";
+import { ClsGlyph } from "../review/ClsGlyph";
 import { CLS_META, type Cls } from "@/lib/review";
 
 export interface BoardArrow {
@@ -72,16 +73,15 @@ export function Board({ fen, orientation = "white", lastMove, check, arrows, bad
       {pos && meta && (
         <div
           key={`${badge!.square}-${badge!.cls}`}
-          className="pointer-events-none absolute z-10 grid h-[7%] min-h-5 w-[7%] min-w-5 place-items-center rounded-full text-[clamp(9px,2.2vw,13px)] font-bold text-black shadow-lg ring-2 ring-black/20"
+          className="pointer-events-none absolute z-10 h-[6.5%] min-h-4 w-[6.5%] min-w-4"
           style={{
             left: `${((pos.x + 1) / 8) * 100}%`,
             top: `${(pos.y / 8) * 100}%`,
             transform: "translate(-62%, -38%)",
-            background: meta.color,
             animation: "pop .25s cubic-bezier(.2,.9,.3,1.4) both",
           }}
         >
-          {meta.symbol}
+          <ClsGlyph cls={badge!.cls} size="100%" shadow />
         </div>
       )}
       <style>{`@keyframes pop{from{transform:translate(-62%,-38%) scale(.3);opacity:0}}`}</style>

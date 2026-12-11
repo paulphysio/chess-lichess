@@ -8,7 +8,7 @@ import { coachHints } from "@/lib/guide";
 import { StaticReview } from "../review/ReviewView";
 import { Board } from "../board/Board";
 import { Button, Segmented } from "../ui";
-import { ArrowLeft, ArrowRight, Check, Eye, Lightbulb, RotateCcw, X } from "../icons";
+import { ArrowLeft, ArrowRight, Check, Eye, Lightbulb, RotateCcw, Share, X } from "../icons";
 import { MoveStrip, type Ply } from "../train/Guided";
 
 export function LegendGameView({ id }: { id: string }) {
@@ -44,6 +44,7 @@ export function LegendGameView({ id }: { id: string }) {
             </div>
           )}
         </div>
+        <ShareRow g={g} acc={s?.acc} surname={l.name.split(" ").pop()!} />
         <div className="mt-6">
           <Segmented
             value={mode}
@@ -285,4 +286,48 @@ function finalFen(moves: { fen: string; san: string }[]) {
   const c = new Chess(moves[moves.length - 1].fen);
   c.move(moves[moves.length - 1].san);
   return c.fen();
+}
+
+function XLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+function ShareRow({ g, acc, surname }: { g: LegendGame; acc?: number; surname: string }) {
+  const [copied, setCopied] = useState(false);
+  const url = () => `${window.location.origin}/legends/${g.id}`;
+  const text = `${g.title}: ${g.white} vs ${g.black}, ${g.year}.${acc ? ` ${surname} played it at ${acc.toFixed(1)}% accuracy.` : ""} Can you find the moves?`;
+  return (
+    <div className="mt-5 flex flex-wrap gap-2">
+      <a
+        href="#"
+        onClick={(e) => {
+          e.preventDefault();
+          window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url())}`, "_blank", "noopener");
+        }}
+        className="inline-flex items-center gap-2 rounded-full bg-text px-4 py-2 text-xs font-semibold text-bg transition active:scale-95"
+      >
+        <XLogo className="h-3.5 w-3.5" /> Post on X
+      </a>
+      <button
+        onClick={async () => {
+          const data = { title: g.title, text, url: url() };
+          try {
+            if (navigator.share) await navigator.share(data);
+            else {
+              await navigator.clipboard.writeText(`${text} ${url()}`);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            }
+          } catch {}
+        }}
+        className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-xs font-medium text-muted transition hover:text-text active:scale-95"
+      >
+        {copied ? <Check className="h-3.5 w-3.5" /> : <Share className="h-3.5 w-3.5" />} {copied ? "Copied" : "Share"}
+      </button>
+    </div>
+  );
 }

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { Game, Platform, RatingSeries } from "./types";
 import { engineBudget } from "./engine";
-import { CLS_ORDER, reviewGame, winPct, type Cls, type GameReview, type Phase, type Theme, fensForGame } from "./review";
+import { CLS_ORDER, reviewGame, winPct, type Cls, type GameReview, type Phase, type Theme, fensForGame, upgradeReview } from "./review";
 import { addPuzzles, getReview, saveReview, type Puzzle } from "./storage";
 
 export const reviewKey = (platform: Platform, id: string) => `${platform}:${id}`;
@@ -41,7 +41,11 @@ export function useScan() {
 
 export function cachedReview(platform: Platform, g: Game): GameReview | null {
   const r = getReview<GameReview>(reviewKey(platform, g.id));
-  return r && r.v === 3 && r.complete ? r : null;
+  if (!(r && r.v === 3 && r.complete)) return null;
+  if (r.bril === 2) return r;
+  const up = upgradeReview(r, g);
+  saveReview(reviewKey(platform, g.id), up);
+  return up;
 }
 
 export function puzzlesFromReview(review: GameReview, game: Game, platform: Platform, owner: string): Puzzle[] {

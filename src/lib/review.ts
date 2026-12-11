@@ -53,18 +53,20 @@ export interface GameReview {
   white: SideSummary;
   black: SideSummary;
   complete: boolean;
+  /** version of the brilliant-move rule this review was graded with */
+  bril?: 2;
 }
 
 export const CLS_META: Record<Cls, { label: string; color: string; symbol: string; good: boolean }> = {
-  brilliant: { label: "Brilliant", color: "#2dd4bf", symbol: "!!", good: true },
-  great: { label: "Great", color: "#60a5fa", symbol: "!", good: true },
-  best: { label: "Best", color: "#4ade80", symbol: "★", good: true },
-  excellent: { label: "Excellent", color: "#86efac", symbol: "✓", good: true },
-  good: { label: "Good", color: "#a3b8a0", symbol: "·", good: true },
-  inaccuracy: { label: "Inaccuracy", color: "#facc15", symbol: "?!", good: false },
-  mistake: { label: "Mistake", color: "#fb923c", symbol: "?", good: false },
-  miss: { label: "Miss", color: "#f472b6", symbol: "✕", good: false },
-  blunder: { label: "Blunder", color: "#f87171", symbol: "??", good: false },
+  brilliant: { label: "Brilliant", color: "#1ba8a0", symbol: "!!", good: true },
+  great: { label: "Great", color: "#4f86d6", symbol: "!", good: true },
+  best: { label: "Best", color: "#5fa83a", symbol: "★", good: true },
+  excellent: { label: "Excellent", color: "#82b04a", symbol: "✓", good: true },
+  good: { label: "Good", color: "#8a9a86", symbol: "·", good: true },
+  inaccuracy: { label: "Inaccuracy", color: "#e0a82e", symbol: "?!", good: false },
+  mistake: { label: "Mistake", color: "#e2782f", symbol: "?", good: false },
+  miss: { label: "Miss", color: "#d6527a", symbol: "✕", good: false },
+  blunder: { label: "Blunder", color: "#d23f3a", symbol: "??", good: false },
 };
 export const CLS_ORDER: Cls[] = ["brilliant", "great", "best", "excellent", "good", "inaccuracy", "mistake", "miss", "blunder"];
 
@@ -139,19 +141,71 @@ function materialSwing(fen: string, pv: string[], moverWhite: boolean, n: number
   return d1 - d0;
 }
 
-/** A piece offered where the opponent can take it for less than it is worth. */
-function isSacrifice(after: Chess, to: Square, moved: string, captured: string | undefined, mover: "w" | "b") {
-  const v = VAL[moved] ?? 0;
-  const cv = captured ? VAL[captured] : 0;
-  if (v < 3 || v - cv < 2) return false;
-  const opp = mover === "w" ? "b" : "w";
-  const attackers = after.attackers(to, opp);
-  if (!attackers.length) return false;
-  const defenders = after.attackers(to, mover);
-  const attVals = attackers.map((sq) => VAL[after.get(sq)?.type ?? "k"] || 100);
-  const minAtt = Math.min(...attVals);
-  if (!defenders.length) return true;
-  return minAtt < v && v - minAtt >= 2;
+/** Squares of the mover's pieces (knight or bigger) the opponent can win: undefended, or taken by something worth 2 less. */
+function offered(board: Chess, mover: "w" | "b", cv: number) {
+  const out = new Set<string>();
+  for (const m of board.moves({ verbose: true })) {
+    if (!m.captured) continue;
+    const v = VAL[m.captured] ?? 0;
+    if (v < 3 || v - Math.max(cv, 0) < 2) continue;
+    const attacker = VAL[m.piece] || 100;
+    if (!board.attackers(m.to as Square, mover).length || v - attacker >= 2) if (cv >= 0 || v < 5) out.add(m.to);
+  }
+  return out;
+}
+
+/**
+ * Did the move offer material? True when, after it, the opponent can win a piece (knight or bigger) that they
+ * couldn't win before the move, and what the move captured doesn't pay for it.
+ */
+export function isSacrifice(before: Chess, after: Chess, captured: string | undefined, mover: "w" | "b") {
+  const now = offered(after, mover, captured ? VAL[captured] : 0);
+  if (!now.size) return false;
+  let was = new Set<string>();
+  try {
+    const parts = before.fen().split(" ");
+    parts[1] = mover === "w" ? "b" : "w";
+    parts[3] = "-";
+    was = offered(new Chess(parts.join(" ")), mover, -1);
+  } catch {}
+  for (const sq of now) if (!was.has(sq)) return true;
+  return false;
+}
+
+/** Brilliant: a sound sacrifice. The move must be (nearly) the engine's choice and keep a good position. */
+export function isBrilliant(o: { sac: boolean; isBest: boolean; loss: number; wBefore: number; wAfter: number; ply: number }) {
+  if (!o.sac || o.ply <= 6 || o.wAfter < 45) return false;
+  if (o.wBefore >= 97) return o.isBest; // already winning: only the engine's own move counts
+  return o.isBest || o.loss < 3;
+}
+
+/** Re-grade brilliant moves on a stored review using the current rule (no engine needed). */
+export function upgradeReview(r: GameReview, game: Game): GameReview {
+  if (r.bril === 2) return r;
+  const c = game.initialFen ? new Chess(game.initialFen) : new Chess();
+  const plies = r.plies.map((p, i) => {
+    let mv;
+    try {
+      mv = c.move(game.moves[i]);
+    } catch {
+      return p;
+    }
+    if (p.cls !== "brilliant" && !["best", "excellent", "great", "good"].includes(p.cls)) return p;
+    const sign = p.color === "w" ? 1 : -1;
+    const prevEv = i === 0 ? r.startEv : r.plies[i - 1].ev;
+    const brill = isBrilliant({
+      sac: isSacrifice(new Chess(mv.before), new Chess(mv.after), mv.captured, mv.color),
+      isBest: p.best === p.uci,
+      loss: p.loss,
+      wBefore: winPct(sign * prevEv),
+      wAfter: winPct(sign * p.ev),
+      ply: i + 1,
+    });
+    if (brill && p.cls !== "brilliant") return { ...p, cls: "brilliant" as Cls };
+    if (!brill && p.cls === "brilliant") return { ...p, cls: (p.loss < 0.5 || p.best === p.uci ? "best" : p.loss < 2 ? "excellent" : "good") as Cls };
+    return p;
+  });
+  return { ...r, plies, white: summarize(plies, "w"), black: summarize(plies, "b"), bril: 2 };
 }
 
 function emptyCounts(): Record<Cls, number> {
@@ -219,6 +273,7 @@ export async function reviewGame(game: Game, opts: ReviewOptions): Promise<GameR
     white: summarize(plies, "w"),
     black: summarize(plies, "b"),
     complete: plies.length === n,
+    bril: 2,
   });
 
   for (let i = 0; i <= n; i++) {
@@ -251,8 +306,8 @@ export async function reviewGame(game: Game, opts: ReviewOptions): Promise<GameR
     let cls: Cls;
     const prev = plies[i - 2];
     const afterBoard = new Chess(fens[i]);
-    const sac = isSacrifice(afterBoard, mv.to as Square, mv.promotion ?? mv.piece, mv.captured, mv.color);
-    if (loss < 2 && sac && wBefore < 92 && wAfter > 35 && i > 8) cls = "brilliant";
+    const sac = isSacrifice(new Chess(fens[i - 1]), afterBoard, mv.captured, mv.color);
+    if (isBrilliant({ sac, isBest, loss, wBefore, wAfter, ply: i })) cls = "brilliant";
     else if (isBest && before.second != null && winPct(sign * before.cp) - winPct(sign * before.second) >= 18 && wAfter >= 35) cls = "great";
     else if (isBest || loss < 0.5) cls = "best";
     else if (loss < 2) cls = "excellent";

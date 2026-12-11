@@ -2,6 +2,7 @@
 
 import { CLS_META, CLS_ORDER, winPct, type Cls, type GameReview, type PlyReview } from "@/lib/review";
 import { useMeasure } from "@/lib/useMeasure";
+import { ClsGlyph } from "./ClsGlyph";
 
 export function fmtEval(cp: number, mate?: number) {
   if (mate != null && mate !== 0) return `M${Math.abs(mate)}`;
@@ -11,16 +12,8 @@ export function fmtEval(cp: number, mate?: number) {
 }
 
 export function ClsIcon({ cls, size = 20 }: { cls: Cls; size?: number }) {
-  const m = CLS_META[cls];
-  return (
-    <span
-      className="inline-grid shrink-0 place-items-center rounded-full font-bold text-black"
-      style={{ width: size, height: size, background: m.color, fontSize: size * 0.5 }}
-      title={m.label}
-    >
-      {m.symbol}
-    </span>
-  );
+  // Shrinks a little on phones, where text is half size.
+  return <ClsGlyph cls={cls} size={`calc(${size}px * (0.4 + var(--ts) * 0.6))`} className="inline-block shrink-0" />;
 }
 
 /** Vertical eval bar; white at the bottom when oriented as white. */
