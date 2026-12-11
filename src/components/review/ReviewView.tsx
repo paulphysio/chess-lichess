@@ -227,7 +227,7 @@ function Loaded({ game, platform, username }: { game: Game; platform: Platform; 
         </a>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,560px)_1fr] lg:gap-10">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,560px)_1fr] lg:gap-10">
         {/* Board column */}
         <div className="lg:sticky lg:top-24 lg:self-start">
           <PlayerLine {...top} clock={clockAt(topColor)} color={topColor} />

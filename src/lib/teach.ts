@@ -125,7 +125,7 @@ export function explainBest(fen: string, best: string, line?: string[]): string 
     case "mate":
       return f.mateIn === 1
         ? `${base} — checkmate. ${f.defenders.length ? `It's protected by your ${f.defenders[0]}, ` : ""}and the king has no square to run to.`
-        : `${base} starts a forced mate in ${f.mateIn}: ${line?.slice(0, (f.mateIn ?? 1) * 2 - 1).join(" ")}. Every move is forcing, so ${by === "White" ? "Black" : "White"} never gets a free move.`;
+        : `${base} — the start of a forced mate in ${f.mateIn}: ${line?.slice(0, (f.mateIn ?? 1) * 2 - 1).join(" ")}. Every move is forcing, so ${by === "White" ? "Black" : "White"} never gets a free move.`;
     case "fork":
       return `${base} and attacks the ${f.targets.map((t) => `${NAME[t.piece]} on ${t.square}`).join(" and the ")} at the same time. They can only save one.`;
     case "free":

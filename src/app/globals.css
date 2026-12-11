@@ -44,6 +44,8 @@ html {
   background: var(--bg);
   -webkit-tap-highlight-color: transparent;
   text-size-adjust: 100%;
+  /* no double-tap zoom anywhere: a zoomed-in page can't be pinched back out over the board */
+  touch-action: manipulation;
   overflow-x: clip;
   max-width: 100%;
 }

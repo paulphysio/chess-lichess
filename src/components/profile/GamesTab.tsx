@@ -56,7 +56,7 @@ export function GamesTab({ a, games, platform, username }: { a: Analytics; games
       </Section>
 
       <Section kicker="Rivals" title="Opponents">
-        <div className="grid gap-12 lg:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-3">
           <Block title="Most played">
             <div className="divide-y divide-line">
               {a.opponents.slice(0, 8).map((o) => (

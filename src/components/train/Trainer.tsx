@@ -12,40 +12,56 @@ import { Board } from "../board/Board";
 import { Button, Meter, Segmented, Stat } from "../ui";
 import { ArrowRight, Book, Check, ChevronLeft, ChevronRight, Lightbulb, RotateCcw, X, Zap } from "../icons";
 import { OpeningTrainer } from "./OpeningTrainer";
+import { LessonTrainer } from "./LessonTrainer";
+
+const TABS = ["mistakes", "openings", "middlegame", "endgame"] as const;
+type Tab = (typeof TABS)[number];
 
 type Status = "try" | "checking" | "right" | "wrong" | "shown";
 
 export function Trainer({ me }: { me: Me }) {
-  const [tab, setTab] = useState<"mistakes" | "openings">(() =>
-    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "openings" ? "openings" : "mistakes",
-  );
+  const [tab, setTabState] = useState<Tab>(() => {
+    const t = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tab") : null;
+    return TABS.includes(t as Tab) ? (t as Tab) : "mistakes";
+  });
+  const setTab = (t: Tab) => {
+    setTabState(t);
+    window.history.replaceState(null, "", t === "mistakes" ? "/train" : `/train?tab=${t}`);
+  };
+  const title: Record<Tab, [string, string]> = {
+    mistakes: ["Your mistakes, ", "fixed"],
+    openings: ["Openings you ", "understand"],
+    middlegame: ["Middlegames with a ", "plan"],
+    endgame: ["Endgames you can ", "win"],
+  };
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6">
       <header className="pt-8 sm:pt-12">
         <div className="kicker">Train</div>
         <h1 className="mt-2 font-display text-[40px] leading-[1.02] tracking-tight sm:text-6xl">
-          {tab === "mistakes" ? (
-            <>
-              Your mistakes, <span className="gold-text italic">fixed</span>.
-            </>
-          ) : (
-            <>
-              Openings you <span className="gold-text italic">understand</span>.
-            </>
-          )}
+          {title[tab][0]}
+          <span className="gold-text italic">{title[tab][1]}</span>.
         </h1>
         <div className="mt-5">
           <Segmented
             value={tab}
             onChange={setTab}
             options={[
-              { value: "mistakes", label: "My mistakes" },
+              { value: "mistakes", label: "Mistakes" },
               { value: "openings", label: "Openings" },
+              { value: "middlegame", label: "Middlegame" },
+              { value: "endgame", label: "Endgame" },
             ]}
           />
         </div>
       </header>
-      {tab === "mistakes" ? <Mistakes me={me} /> : <OpeningTrainer me={me} />}
+      {tab === "mistakes" ? (
+        <Mistakes me={me} />
+      ) : tab === "openings" ? (
+        <OpeningTrainer me={me} />
+      ) : (
+        <LessonTrainer key={tab} kind={tab} />
+      )}
     </div>
   );
 }
@@ -301,7 +317,7 @@ function PuzzleView({ p, me, index, total, onGraded, onNext }: { p: Puzzle; me: 
   const ply = Number(p.id.split(":").pop());
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,540px)_1fr] lg:gap-10">
+    <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,540px)_1fr] lg:gap-10">
       <div>
         <div className="mb-3 flex items-center gap-3 text-xs text-muted">
           <span className="tnum">

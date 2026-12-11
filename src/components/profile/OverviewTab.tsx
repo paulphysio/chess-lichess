@@ -88,7 +88,7 @@ export function OverviewTab({ data, a, games, tc }: { data: PlayerData; a: Analy
       )}
 
       <Section kicker="Breakdown" title="By color & finish">
-        <div className="grid gap-10 lg:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2">
           <Block title="By color">
             <div className="space-y-5">
               {(["white", "black"] as const).map((c) => {

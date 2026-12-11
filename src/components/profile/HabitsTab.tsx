@@ -69,7 +69,7 @@ export function HabitsTab({ a, games }: { a: Analytics; games: Game[] }) {
       </Section>
 
       <Section kicker="Matchups" title="Rating gap & game length">
-        <div className="grid gap-12 lg:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-2">
           <Block title="Versus rating gap" note="Opponent's rating minus yours">
             <ScoreBars buckets={a.ratingGap} />
           </Block>

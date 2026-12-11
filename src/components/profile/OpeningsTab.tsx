@@ -77,7 +77,7 @@ function Explorer({ games, color, platform, username }: { games: Game[]; color: 
 
   return (
     <Section kicker="Explorer" title="Your opening tree" sub="Every move you've played and how it scored. Tap a move to go deeper.">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,420px)_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,420px)_1fr]">
         <div>
           <div className="mx-auto max-w-[420px]">
             <Board

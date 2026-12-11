@@ -5,7 +5,13 @@ import { Chess } from "chess.js";
 import type { Me } from "@/lib/storage";
 import { usePlayer } from "@/lib/usePlayer";
 import { OPENINGS, allLines, type ONode, type Opening } from "@/lib/openings";
-import { Board } from "../board/Board";
+import { Board, type BoardArrow } from "../board/Board";
+import { Guided, MoveStrip, type Ply } from "./Guided";
+import { getEngine } from "@/lib/engine";
+import { nullFen, readThreat, score, type Threat } from "@/lib/guide";
+
+const PREVIEW = ["rgb(251 146 60 / 0.92)", "rgb(251 146 60 / 0.62)", "rgb(251 146 60 / 0.42)"];
+const RED = "rgb(248 113 113 / 0.9)";
 import { Button, Meter, Segmented } from "../ui";
 import { ArrowLeft, ArrowRight, Check, ChevronRight, Lightbulb, RotateCcw } from "../icons";
 
@@ -138,13 +144,38 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
       const n = pick(options, sans, doneSet);
       setPath((p) => [...p, n]);
       setEvents((e) => [...e.slice(-1), { who: "them", node: n }]);
-    }, path.length === 0 ? 400 : 900);
+    }, path.length === 0 ? 1200 : mode === "learn" ? 2400 : 1100);
     return () => clearTimeout(t);
   }, [path, round]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // engine: what does the opponent want right now?
+  const [threat, setThreat] = useState<{ fen: string; t: Threat | null } | null>(null);
   useEffect(() => {
-    if (finished) onFinish(sans.join(" "));
-  }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!userTurn || finished || path.length === 0) return;
+    const nf = nullFen(fen);
+    if (!nf) return;
+    let live = true;
+    const eng = getEngine();
+    const me = op.side === "white" ? "w" : "b";
+    Promise.all([eng.analyse(fen, { depth: 11, movetime: 600 }), eng.analyse(nf, { depth: 10, movetime: 450 })])
+      .then(([main, nul]) => {
+        if (live) setThreat({ fen, t: readThreat(fen, nul.lines[0], -score(main.lines[0], me), me === "w" ? "b" : "w") });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [fen, userTurn, finished]); // eslint-disable-line react-hooks/exhaustive-deps
+  const curThreat = threat?.fen === fen ? threat.t : null;
+
+  const bookPlies: Ply[] = useMemo(() => {
+    const c = new Chess();
+    return path.map((n, i) => {
+      const m = c.move(n.san);
+      return { san: m.san, from: m.from, to: m.to, by: (i % 2 === 0) === (op.side === "white") ? "you" : "them", mistake: !!n.mistake, book: true };
+    });
+  }, [sans.join(" ")]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bookUserMoves = bookPlies.filter((p) => p.by === "you").length;
 
   const expectedMove = useMemo(() => {
     if (!expected) return null;
@@ -204,10 +235,26 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
 
   const total = allLines(op).length;
   const moveNo = (i: number) => (i % 2 === 0 ? `${i / 2 + 1}.` : `${Math.floor(i / 2) + 1}…`);
-  const arrows = showMove && expectedMove ? [{ from: expectedMove.from, to: expectedMove.to, color: "rgb(232 180 79 / 0.85)" }] : [];
+  const previewing = !finished && !userTurn && path.length > 0 && options.length > 0;
+  const arrows: BoardArrow[] = [];
+  if (showMove && expectedMove) arrows.push({ from: expectedMove.from, to: expectedMove.to, color: "rgb(232 180 79 / 0.85)" });
+  if (userTurn && curThreat?.real) arrows.push({ from: curThreat.from, to: curThreat.to, color: RED });
+  const previews = previewing
+    ? (options
+        .map((n) => {
+          try {
+            const m = new Chess(fen).move(n.san);
+            return { node: n, from: m.from, to: m.to };
+          } catch {
+            return null;
+          }
+        })
+        .filter(Boolean)
+        .slice(0, 3) as { node: ONode; from: string; to: string }[])
+    : [];
+  previews.forEach((p, i) => arrows.push({ from: p.from, to: p.to, color: PREVIEW[i] }));
 
-  return (
-    <div className="mt-6">
+  const header = (
       <div className="flex items-center gap-3">
         <button onClick={onBack} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface" aria-label="Back to openings">
           <ArrowLeft className="h-4 w-4" />
@@ -228,21 +275,73 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
           ]}
         />
       </div>
+  );
 
-      <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,520px)_1fr] lg:gap-10">
+  if (finished) {
+    const length = Math.max(6, 15 - bookUserMoves);
+    return (
+      <div className="mt-6">
+        {header}
+        <Guided
+          key={`${round}-${sans.join(" ")}`}
+          side={op.side}
+          startFen={fen}
+          prefix={bookPlies}
+          goal="plan"
+          length={length}
+          mistakeRate={0.22}
+          mode={mode}
+          onDone={() => onFinish(sans.join(" "))}
+          intro={
+            <div className="mb-5 rounded-xl bg-surface p-4">
+              <div className="eyebrow mb-1 text-gold">Out of book — now play the plan</div>
+              <p className="text-sm text-muted">
+                You know the theory. The coach plays on to move {bookUserMoves + length}: orange arrows show what your opponent might do, red ones their threats, and clues guide you — never the move itself.
+              </p>
+            </div>
+          }
+          doneSlot={(r) => (
+            <div className="fade border-t border-line pt-6">
+              <div className="font-display text-3xl tracking-tight">
+                Line learned<span className="text-gold">.</span>
+              </div>
+              <p className="mt-2 text-sm text-muted tnum">
+                {r.firstTry}/{r.moves} moves after the book found on the first try.
+              </p>
+              <StructureLesson op={op} />
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button onClick={restart}>
+                  {done.length >= total ? (
+                    <>
+                      <RotateCcw className="h-4 w-4" /> Practise again
+                    </>
+                  ) : (
+                    <>
+                      Next line <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </Button>
+                <Button variant="ghost" onClick={onBack}>
+                  Other openings
+                </Button>
+              </div>
+            </div>
+          )}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-6">
+      {header}
+
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,520px)_1fr] lg:gap-10">
         <div>
           <div className="-mx-4 sm:mx-0">
-            <Board id="opening" fen={fen} orientation={op.side} lastMove={last} rounded={false} arrows={arrows} onMove={userTurn && !finished ? tryMove : undefined} onSquareClick={onSquare} selected={sel} hints={targets} />
+            <Board id="opening" fen={fen} orientation={op.side} lastMove={last} rounded={false} arrows={arrows} onMove={userTurn ? tryMove : undefined} onSquareClick={onSquare} selected={sel} hints={targets} />
           </div>
-          <div className="no-scrollbar mt-3 flex min-h-8 gap-1 overflow-x-auto font-mono text-sm">
-            {path.map((n, i) => (
-              <span key={i} className={`shrink-0 rounded-md px-1.5 py-1 ${n.mistake ? "text-loss" : i === path.length - 1 ? "bg-gold/15 text-gold" : "text-muted"}`}>
-                {i % 2 === 0 && <span className="mr-0.5 text-faint">{moveNo(i)}</span>}
-                {n.san}
-                {n.mistake ? "?" : ""}
-              </span>
-            ))}
-          </div>
+          <MoveStrip plies={bookPlies} moveNo={(i) => (i % 2 === 0 ? moveNo(i) : "")} />
         </div>
 
         <div className="min-w-0">
@@ -266,7 +365,43 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
             ))}
           </div>
 
-          {!finished && userTurn && expected && (
+          {previews.length > 0 && (
+            <div className="fade mt-5">
+              <div className="eyebrow mb-2">What they might play</div>
+              <ul className="space-y-2">
+                {previews.map((p, i) => (
+                  <li key={p.node.san} className="flex gap-2.5 text-[15px]">
+                    <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: PREVIEW[i] }} />
+                    <span>
+                      <span className="font-mono font-semibold">{p.node.san}</span>{" "}
+                      <span className="text-muted">— {p.node.mistake ? "a tempting move that's actually a mistake. If they play it, you'll learn how to punish it." : p.node.why}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {userTurn && curThreat && (
+            <div className="fade mt-5 flex gap-2.5">
+              <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: curThreat.real ? RED : "var(--faint)" }} />
+              <p className="text-[15px] leading-relaxed">
+                {curThreat.real ? (
+                  <>
+                    <span className="font-semibold text-loss">Threat: </span>
+                    they want <span className="font-mono font-semibold">{curThreat.san}</span>, which {curThreat.text}.
+                  </>
+                ) : (
+                  <>
+                    <span className="font-semibold">Their idea: </span>
+                    <span className="text-muted">
+                      next they&apos;d like <span className="font-mono">{curThreat.san}</span>, which {curThreat.text}.
+                    </span>
+                  </>
+                )}
+              </p>
+            </div>
+          )}
+          {userTurn && expected && (
             <div className="mt-5 border-t border-line pt-5">
               <div className="font-display text-2xl tracking-tight">Your move</div>
               {(mode === "learn" || showHint) && (
@@ -294,36 +429,8 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
               </div>
             </div>
           )}
-          {!finished && !userTurn && <p className="mt-5 text-sm text-faint">Opponent is thinking…</p>}
-
-          {finished && (
-            <div className="fade mt-6 border-t border-line pt-6">
-              <div className="font-display text-3xl tracking-tight">
-                Line learned<span className="text-gold">.</span>
-              </div>
-              <p className="mt-2 font-mono text-sm text-muted">
-                {path.map((n, i) => `${i % 2 === 0 ? moveNo(i) : ""}${n.san}`).join(" ")}
-              </p>
-              <StructureLesson op={op} />
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Button onClick={restart}>
-                  {done.length >= total ? (
-                    <>
-                      <RotateCcw className="h-4 w-4" /> Practise again
-                    </>
-                  ) : (
-                    <>
-                      Next line <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
-                </Button>
-                <Button variant="ghost" onClick={onBack}>
-                  Other openings
-                </Button>
-              </div>
-            </div>
-          )}
-          {!finished && path.length === 0 && (
+          {!userTurn && previews.length === 0 && <p className="mt-5 text-sm text-faint">Opponent is thinking…</p>}
+          {path.length === 0 && (
             <div className="mt-2">
               <StructureLesson op={op} compact />
             </div>
