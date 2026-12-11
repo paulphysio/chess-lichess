@@ -11,9 +11,9 @@ export function fmtEval(cp: number, mate?: number) {
   return `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
 }
 
-export function ClsIcon({ cls, size = 20 }: { cls: Cls; size?: number }) {
+export function ClsIcon({ cls, size = 20, animate }: { cls: Cls; size?: number; animate?: boolean }) {
   // Shrinks a little on phones, where text is half size.
-  return <ClsGlyph cls={cls} size={`calc(${size}px * (0.4 + var(--ts) * 0.6))`} className="inline-block shrink-0" />;
+  return <ClsGlyph cls={cls} size={`calc(${size}px * (0.4 + var(--ts) * 0.6))`} className="inline-block shrink-0" animate={animate} />;
 }
 
 /** Vertical eval bar; white at the bottom when oriented as white. */
@@ -96,6 +96,8 @@ export function explain(p: PlyReview, opts: { isMe: boolean }): { title: string;
       return { title: `${p.san} is brilliant`, body: `A sound sacrifice, the piece can be taken, but the position is better than ever.` };
     case "great":
       return { title: `${p.san} is a great move`, body: "The only move that keeps the position together. Most alternatives lose the advantage." };
+    case "book":
+      return { title: `${p.san} is a book move`, body: "Known opening theory, played by masters for generations." };
     case "best":
       return { title: `${p.san} is best`, body: "The engine's top choice." };
     case "excellent":

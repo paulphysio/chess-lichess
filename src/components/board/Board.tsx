@@ -78,13 +78,11 @@ export function Board({ fen, orientation = "white", lastMove, check, arrows, bad
             left: `${((pos.x + 1) / 8) * 100}%`,
             top: `${(pos.y / 8) * 100}%`,
             transform: "translate(-62%, -38%)",
-            animation: "pop .25s cubic-bezier(.2,.9,.3,1.4) both",
           }}
         >
-          <ClsGlyph cls={badge!.cls} size="100%" shadow />
+          <ClsGlyph cls={badge!.cls} size="100%" shadow animate />
         </div>
       )}
-      <style>{`@keyframes pop{from{transform:translate(-62%,-38%) scale(.3);opacity:0}}`}</style>
     </div>
   );
 }

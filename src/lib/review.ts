@@ -3,8 +3,13 @@
 import { Chess, type Square } from "chess.js";
 import type { Game } from "./types";
 import { getEngine, type EngineLine } from "./engine";
+import { BOOK_MAX_PLY, isBookFen } from "./book";
 
-export type Cls = "brilliant" | "great" | "best" | "excellent" | "good" | "inaccuracy" | "mistake" | "miss" | "blunder";
+/** A move counts as book while every move so far is known theory and it isn't a real error. */
+const BOOK_LOSS = 8;
+const RULES = 3;
+
+export type Cls = "brilliant" | "great" | "best" | "excellent" | "good" | "book" | "inaccuracy" | "mistake" | "miss" | "blunder";
 export type Phase = "opening" | "middlegame" | "endgame";
 export type Theme =
   | "Missed mate"
@@ -53,8 +58,8 @@ export interface GameReview {
   white: SideSummary;
   black: SideSummary;
   complete: boolean;
-  /** version of the brilliant-move rule this review was graded with */
-  bril?: 2;
+  /** version of the brilliant/book rules this review was graded with */
+  bril?: number;
 }
 
 export const CLS_META: Record<Cls, { label: string; color: string; symbol: string; good: boolean }> = {
@@ -63,12 +68,13 @@ export const CLS_META: Record<Cls, { label: string; color: string; symbol: strin
   best: { label: "Best", color: "#5fa83a", symbol: "★", good: true },
   excellent: { label: "Excellent", color: "#82b04a", symbol: "✓", good: true },
   good: { label: "Good", color: "#8a9a86", symbol: "·", good: true },
+  book: { label: "Book", color: "#a3815b", symbol: "B", good: true },
   inaccuracy: { label: "Inaccuracy", color: "#e0a82e", symbol: "?!", good: false },
   mistake: { label: "Mistake", color: "#e2782f", symbol: "?", good: false },
   miss: { label: "Miss", color: "#d6527a", symbol: "✕", good: false },
   blunder: { label: "Blunder", color: "#d23f3a", symbol: "??", good: false },
 };
-export const CLS_ORDER: Cls[] = ["brilliant", "great", "best", "excellent", "good", "inaccuracy", "mistake", "miss", "blunder"];
+export const CLS_ORDER: Cls[] = ["brilliant", "great", "best", "excellent", "good", "book", "inaccuracy", "mistake", "miss", "blunder"];
 
 const VAL: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
@@ -181,15 +187,19 @@ export function isBrilliant(o: { sac: boolean; isBest: boolean; loss: number; wB
 
 /** Re-grade brilliant moves on a stored review using the current rule (no engine needed). */
 export function upgradeReview(r: GameReview, game: Game): GameReview {
-  if (r.bril === 2) return r;
+  if ((r.bril ?? 0) >= RULES) return r;
   const c = game.initialFen ? new Chess(game.initialFen) : new Chess();
+  let inBook = !game.initialFen;
   const plies = r.plies.map((p, i) => {
     let mv;
     try {
       mv = c.move(game.moves[i]);
     } catch {
+      inBook = false;
       return p;
     }
+    if (inBook && i + 1 <= BOOK_MAX_PLY && p.loss < BOOK_LOSS && isBookFen(mv.after)) return { ...p, cls: "book" as Cls };
+    inBook = false;
     if (p.cls !== "brilliant" && !["best", "excellent", "great", "good"].includes(p.cls)) return p;
     const sign = p.color === "w" ? 1 : -1;
     const prevEv = i === 0 ? r.startEv : r.plies[i - 1].ev;
@@ -205,11 +215,11 @@ export function upgradeReview(r: GameReview, game: Game): GameReview {
     if (!brill && p.cls === "brilliant") return { ...p, cls: (p.loss < 0.5 || p.best === p.uci ? "best" : p.loss < 2 ? "excellent" : "good") as Cls };
     return p;
   });
-  return { ...r, plies, white: summarize(plies, "w"), black: summarize(plies, "b"), bril: 2 };
+  return { ...r, plies, white: summarize(plies, "w"), black: summarize(plies, "b"), bril: RULES };
 }
 
 function emptyCounts(): Record<Cls, number> {
-  return { brilliant: 0, great: 0, best: 0, excellent: 0, good: 0, inaccuracy: 0, mistake: 0, miss: 0, blunder: 0 };
+  return { brilliant: 0, great: 0, best: 0, excellent: 0, good: 0, book: 0, inaccuracy: 0, mistake: 0, miss: 0, blunder: 0 };
 }
 
 function summarize(plies: PlyReview[], color: "w" | "b"): SideSummary {
@@ -273,9 +283,10 @@ export async function reviewGame(game: Game, opts: ReviewOptions): Promise<GameR
     white: summarize(plies, "w"),
     black: summarize(plies, "b"),
     complete: plies.length === n,
-    bril: 2,
+    bril: RULES,
   });
 
+  let inBook = !game.initialFen;
   for (let i = 0; i <= n; i++) {
     if (opts.signal?.cancelled) throw new Error("cancelled");
     const fen = fens[i];
@@ -307,7 +318,9 @@ export async function reviewGame(game: Game, opts: ReviewOptions): Promise<GameR
     const prev = plies[i - 2];
     const afterBoard = new Chess(fens[i]);
     const sac = isSacrifice(new Chess(fens[i - 1]), afterBoard, mv.captured, mv.color);
-    if (isBrilliant({ sac, isBest, loss, wBefore, wAfter, ply: i })) cls = "brilliant";
+    inBook = inBook && i <= BOOK_MAX_PLY && loss < BOOK_LOSS && isBookFen(fens[i]);
+    if (inBook) cls = "book";
+    else if (isBrilliant({ sac, isBest, loss, wBefore, wAfter, ply: i })) cls = "brilliant";
     else if (isBest && before.second != null && winPct(sign * before.cp) - winPct(sign * before.second) >= 18 && wAfter >= 35) cls = "great";
     else if (isBest || loss < 0.5) cls = "best";
     else if (loss < 2) cls = "excellent";

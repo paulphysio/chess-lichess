@@ -149,3 +149,25 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* Move-quality badge animation (ClsGlyph). Static unless .cg-on. */
+.cg-grow, .cg-dot, .cg-spin { transform-box: fill-box; transform-origin: center; }
+.cg-on .cg-disc { animation: cg-pop 460ms cubic-bezier(.2,1.6,.35,1) both; transform-origin: 12px 12px; transform-box: view-box; }
+.cg-on .cg-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: cg-draw 340ms cubic-bezier(.4,0,.2,1) 120ms forwards; }
+.cg-on .cg-grow { transform-origin: center bottom; animation: cg-grow 300ms cubic-bezier(.2,1.5,.4,1) both; }
+.cg-on .cg-dot { animation: cg-dot 260ms cubic-bezier(.2,1.8,.4,1) both; }
+.cg-on .cg-spin { animation: cg-spin 560ms cubic-bezier(.2,1.3,.35,1) 80ms both; }
+.cg-on .cg-ring { transform-origin: 12px 12px; transform-box: view-box; animation: cg-ring 900ms cubic-bezier(.1,.6,.3,1) 180ms both; }
+.cg-on.cg-shake { animation: cg-shake 420ms ease-in-out 420ms both; }
+@keyframes cg-pop { from { transform: scale(0); opacity: 0 } 60% { opacity: 1 } to { transform: scale(1) } }
+@keyframes cg-draw { to { stroke-dashoffset: 0 } }
+@keyframes cg-grow { from { transform: scaleY(0); opacity: 0 } to { transform: scaleY(1); opacity: 1 } }
+@keyframes cg-dot { from { transform: scale(0); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+@keyframes cg-spin { from { transform: rotate(-144deg) scale(.2); opacity: 0 } to { transform: rotate(0) scale(1); opacity: 1 } }
+@keyframes cg-ring { from { transform: scale(1); opacity: .9 } to { transform: scale(1.9); opacity: 0; stroke-width: .4 } }
+@keyframes cg-shake { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-9%) rotate(-6deg) } 45% { transform: translateX(8%) rotate(5deg) } 70% { transform: translateX(-4%) rotate(-2deg) } }
+@media (prefers-reduced-motion: reduce) {
+  .cg-on .cg-disc, .cg-on .cg-grow, .cg-on .cg-dot, .cg-on .cg-spin, .cg-on .cg-ring, .cg-on.cg-shake { animation: none; }
+  .cg-on .cg-draw { animation: none; stroke-dashoffset: 0; }
+  .cg-on .cg-ring { display: none; }
+}

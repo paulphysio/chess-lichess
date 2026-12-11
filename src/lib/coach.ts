@@ -42,7 +42,7 @@ export function useScan() {
 export function cachedReview(platform: Platform, g: Game): GameReview | null {
   const r = getReview<GameReview>(reviewKey(platform, g.id));
   if (!(r && r.v === 3 && r.complete)) return null;
-  if (r.bril === 2) return r;
+  if ((r.bril ?? 0) >= 3) return r;
   const up = upgradeReview(r, g);
   saveReview(reviewKey(platform, g.id), up);
   return up;
@@ -157,7 +157,7 @@ export function coachReport(platform: Platform, games: Game[]): CoachReport | nu
     const side = g.color === "white" ? r.white : r.black;
     const mine = g.color === "white" ? "w" : "b";
     accSum += side.acc;
-    for (const c of CLS_ORDER) per[c] += side.counts[c];
+    for (const c of CLS_ORDER) per[c] += side.counts[c] ?? 0;
     (Object.keys(phaseSum) as Phase[]).forEach((ph) => side.phaseAcc[ph] != null && phaseSum[ph].push(side.phaseAcc[ph]!));
     let maxWin = 0,
       minWin = 100;

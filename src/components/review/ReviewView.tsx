@@ -353,7 +353,7 @@ function Loaded({ game, platform, username, legend }: { game: Game; platform: Pl
             ) : pr && ex ? (
               <div key={idx} className="fade">
                 <div className="flex items-center gap-3">
-                  <ClsIcon cls={pr.cls} size={28} />
+                  <ClsIcon cls={pr.cls} size={28} animate />
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold" style={{ color: CLS_META[pr.cls].color }}>
                       {ex.title}
