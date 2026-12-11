@@ -14,7 +14,7 @@ import { SetMeForm } from "../me/SetMe";
 import { Avatar } from "../Avatar";
 import { GameRow, gameHref } from "../GameRow";
 import { Button, ResultDot, Section, TitleBadge } from "../ui";
-import { ArrowRight, Book, ChevronRight, Gift, Sparkles, Target, Trophy, Zap } from "../icons";
+import { ArrowRight, Book, ChevronRight, Gift, Target, Trophy, Zap } from "../icons";
 import { LEGEND_GAMES, legendOf } from "@/lib/legends";
 import { PlatformIcon } from "../PlatformIcon";
 import { Board } from "../board/Board";
@@ -30,9 +30,9 @@ export function Home() {
 /* ---------------- First visit ---------------- */
 
 const STEPS = [
-  { title: "Save your username", body: "Chess.com or Lichess. No sign-up — it stays on this device." },
+  { title: "Save your username", body: "Chess.com or Lichess. No sign-up, it stays on this device." },
   { title: "Play, then come back", body: "Every game gets a full engine review: accuracy, brilliant moves and what you should have played." },
-  { title: "Train what went wrong", body: "Your mistakes become puzzles, and a coach builds your plan — openings, middlegames, endgames." },
+  { title: "Train what went wrong", body: "Your mistakes become puzzles, and a coach builds your plan, openings, middlegames, endgames." },
 ];
 
 /** A legend game that changes every day. */
@@ -181,7 +181,7 @@ function Hub({ me }: { me: Me }) {
         <ol className="mt-3 divide-y divide-line border-y border-line">
           <Step n={1} href="/games" icon={<Zap />} title="Review your games" sub={lastReview ? "Last game reviewed" : "Find out why you won or lost"} done={!!lastReview} />
           <Step n={2} href="/train" icon={<Target />} title="Fix your mistakes" sub={due ? `${due} puzzle${due > 1 ? "s" : ""} waiting` : puzzles.length ? "All caught up today" : "Built from your reviewed games"} done={puzzles.length > 0 && !due} hot={due > 0} />
-          <Step n={3} href="/train?tab=openings" icon={<Book />} title="Learn the plans" sub="Openings, middlegames and endgames — with a coach" />
+          <Step n={3} href="/train?tab=openings" icon={<Book />} title="Learn the plans" sub="Openings, middlegames and endgames, with a coach" />
           <Step n={4} href="/legends" icon={<Trophy />} title="Think like a legend" sub="Guess the moves of Tal, Fischer, Kasparov…" />
         </ol>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
@@ -249,35 +249,29 @@ function CoachNote({ me, last, reviewed, due, loading }: { me: Me; last?: Game; 
   if (last && !reviewed) {
     text = (
       <>
-        Your game against <span className="text-text">{last.opponent.username}</span> hasn&apos;t been reviewed yet. Let&apos;s see what really happened.
+        You haven&apos;t looked at your game against <span className="text-text">{last.opponent.username}</span> yet.
       </>
     );
-    cta = { href: gameHref(me.platform, me.username, last), label: "Review it now" };
+    cta = { href: gameHref(me.platform, me.username, last), label: "Review it" };
   } else if (due) {
     text = (
       <>
-        You have <span className="text-text">{due} mistake{due > 1 ? "s" : ""}</span> from your own games ready to fix. A few minutes now saves you points later.
+        You have <span className="text-text">{due} mistake{due > 1 ? "s" : ""}</span> from your own games waiting in Train.
       </>
     );
     cta = { href: "/train", label: "Fix them" };
   } else {
     text = (
       <>
-        You&apos;re up to date. Today&apos;s legend: play as <span className="text-text">{legendOf(lg.legend).name}</span> in <span className="italic text-text">{lg.title}</span> and see how many moves you can find.
+        All caught up. Today&apos;s legend game: play as <span className="text-text">{legendOf(lg.legend).name}</span> in <span className="italic text-text">{lg.title}</span>.
       </>
     );
     cta = { href: `/legends/${lg.id}`, label: "Play as " + legendOf(lg.legend).name.split(" ").pop() };
   }
   return (
-    <div className="rise relative mt-8 overflow-hidden rounded-2xl border border-line bg-[linear-gradient(135deg,rgb(232_180_79/0.10),transparent_55%)] p-5">
-      <div className="flex items-center gap-2 text-xs text-gold">
-        <span className="relative grid h-5 w-5 place-items-center">
-          <span className="absolute inset-0 animate-ping rounded-full bg-gold/25" />
-          <Sparkles className="relative h-3.5 w-3.5" />
-        </span>
-        Your coach
-      </div>
-      <p className="mt-2 max-w-xl text-[length:calc(17px*var(--ts))] leading-relaxed text-muted">{text}</p>
+    <div className="rise mt-8 border-l-2 border-gold pl-4">
+      <div className="text-xs font-semibold text-gold">Next up</div>
+      <p className="mt-1 max-w-xl text-[length:calc(17px*var(--ts))] leading-relaxed text-muted">{text}</p>
       <div className="mt-4">
         <Button href={cta.href}>
           {cta.label} <ArrowRight className="h-4 w-4" />
@@ -297,7 +291,7 @@ function LegendTeaser() {
         <div className="min-w-0 flex-1">
           <div className="font-display text-2xl tracking-tight">Play as Tal, Fischer, Kasparov…</div>
           <div className="text-sm text-muted">
-            Today: <span className="italic">{lg.title}</span> — guess every move {legendOf(lg.legend).name} played.
+            Today: <span className="italic">{lg.title}</span>, guess every move {legendOf(lg.legend).name} played.
           </div>
         </div>
         <ChevronRight className="h-4 w-4 shrink-0 text-faint transition group-hover:translate-x-0.5" />

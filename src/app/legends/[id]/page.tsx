@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/legends/[id]">): 
   if (!g) return {};
   const s = gameStat(g.id);
   const title = `${g.title} · ${legendOf(g.legend).name}`;
-  const description = `${g.white} vs ${g.black}, ${g.event} ${g.year}.${s ? ` Stockfish accuracy ${s.acc.toFixed(1)}.` : ""} Replay it with a full engine review — or guess every move.`;
+  const description = `${g.white} vs ${g.black}, ${g.event} ${g.year}.${s ? ` Stockfish accuracy ${s.acc.toFixed(1)}.` : ""} Replay it with a full engine review, or guess every move.`;
   return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
 }
 

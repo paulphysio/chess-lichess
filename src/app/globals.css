@@ -91,16 +91,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.glow {
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 520px;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(40rem 22rem at 12% -12%, rgb(232 180 79 / 0.11), transparent 70%),
-    radial-gradient(36rem 20rem at 100% -10%, rgb(96 165 250 / 0.06), transparent 70%);
-}
 
 .kicker {
   font-family: var(--font-geist-mono), monospace;
@@ -145,10 +135,7 @@ body {
 .scroll-thin::-webkit-scrollbar-track { background: transparent; }
 
 .gold-text {
-  background: linear-gradient(100deg, #f8dea0 0%, #e8b44f 45%, #b9822b 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--gold);
 }
 
 .pb-nav { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px); }

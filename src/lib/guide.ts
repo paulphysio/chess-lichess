@@ -63,7 +63,7 @@ function play(fen: string, uci: string): { c: Chess; mv: Move } | null {
   }
 }
 
-/** Same position with the other side to move — to ask "what would they do if I passed?" */
+/** Same position with the other side to move, to ask "what would they do if I passed?" */
 export function nullFen(fen: string): string | null {
   const c = new Chess(fen);
   if (c.inCheck() || c.isGameOver()) return null;
@@ -163,7 +163,7 @@ function inDanger(c: Chess, col: C) {
 /* ---------- describing a move ---------- */
 export interface Described {
   kind: Kind;
-  /** "develops the knight toward the centre" — third person, includes squares */
+  /** "develops the knight toward the centre", third person, includes squares */
   text: string;
 }
 
@@ -211,7 +211,7 @@ export function describe(fen: string, uci: string, line?: string[]): Described {
   const myKing = kingSq(c, col);
 
   if (mv.piece === "p") {
-    if (isPassed(c, mv.to, col)) return { kind: "passer", text: `pushes the passed pawn${rel >= 6 ? " — it is close to queening" : " toward promotion"}` };
+    if (isPassed(c, mv.to, col)) return { kind: "passer", text: `pushes the passed pawn${rel >= 6 ? ", it is close to queening" : " toward promotion"}` };
     const fileIdx = FILES.indexOf(mv.to[0]);
     if ((mv.to[0] === "h" || mv.to[0] === "a") && rel === 3 && dist(mv.to, myKing) <= 2) return { kind: "luft", text: "makes an escape square (luft) for the king and controls a key square" };
     if (fileIdx >= 2 && fileIdx <= 5 && rel >= 3 && rel <= 5 && !endgame) return { kind: "centre", text: "fights for the centre with a pawn" };
@@ -222,7 +222,7 @@ export function describe(fen: string, uci: string, line?: string[]): Described {
 
   if (mv.piece === "k") {
     if (mv.to[0] === theirKing[0] || mv.to[1] === theirKing[1]) {
-      if (dist(mv.to, theirKing) === 2) return { kind: "opposition", text: "takes the opposition — the kings face each other and the other side must give way" };
+      if (dist(mv.to, theirKing) === 2) return { kind: "opposition", text: "takes the opposition, the kings face each other and the other side must give way" };
     }
     if (endgame) return { kind: "king", text: `activates the king toward the ${zoneOf(mv.to)}` };
     return { kind: "improve", text: `moves the king to ${mv.to}` };
@@ -251,10 +251,10 @@ export function describe(fen: string, uci: string, line?: string[]): Described {
 const IDEA: Partial<Record<Kind, string>> = {
   castle: "Your king is still in the centre. Make it safe before the position opens.",
   develop: "One of your pieces is still at home doing nothing. Bring it into the game.",
-  centre: "Fight for the centre with a pawn — space there helps every piece.",
+  centre: "Fight for the centre with a pawn, space there helps every piece.",
   storm: "Throw a pawn at their king to open lines for your pieces.",
-  space: "Gain space with a pawn — think about where the pawn structure tells you to play.",
-  luft: "Give your king some air — a back-rank accident can end the game.",
+  space: "Gain space with a pawn, think about where the pawn structure tells you to play.",
+  luft: "Give your king some air, a back-rank accident can end the game.",
   passer: "Passed pawns must be pushed.",
   promote: "Your pawn is ready to become a queen.",
   rookFile: "Rooks belong on open (or half-open) files.",
@@ -263,10 +263,10 @@ const IDEA: Partial<Record<Kind, string>> = {
   king: "In the endgame the king is a fighting piece. March it toward the action.",
   queen: "Bring your strongest piece closer to their king.",
   defend: "One of your pieces is in danger. Deal with that first.",
-  retreat: "Something of yours is attacked. Save it — ideally to a square where it does more.",
+  retreat: "Something of yours is attacked. Save it, ideally to a square where it does more.",
   pin: "Pin a piece against something more valuable behind it.",
   attack: "Make a threat: attack something so they must react to you.",
-  trade: "A trade helps you here — think about which of their pieces is most annoying.",
+  trade: "A trade helps you here, think about which of their pieces is most annoying.",
   capture: "There's a capture worth making. Count what you take and what comes back.",
   improve: "No tactic now. Find your worst-placed piece and give it a better square.",
 };
@@ -302,7 +302,7 @@ export function readThreat(fen: string, nul: EngineLine | undefined, currentForT
   if (!r) return null;
   const gain = score(nul, them) - currentForThem;
   const d = describe(nf, nul.pv[0], undefined);
-  // only moves that hurt us count as threats — rescuing their own attacked piece is not a threat
+  // only moves that hurt us count as threats, rescuing their own attacked piece is not a threat
   const hurts = ["mate", "fork", "win", "capture", "trade", "check", "pin", "attack", "promote", "passer", "seventh", "storm", "queen"].includes(d.kind);
   const real = (nul.mate !== undefined && score(nul, them) > 9000) || (gain >= 120 && hurts);
   if (!real && d.text.startsWith("moves the king")) return null; // an idle king shuffle teaches nothing

@@ -90,7 +90,7 @@ export function explain(p: PlyReview, opts: { isMe: boolean }): { title: string;
   const tp = p.timePressure && p.clock != null ? ` Played with ${Math.round(p.clock)}s on the clock.` : "";
   switch (p.cls) {
     case "brilliant":
-      return { title: `${p.san} is brilliant`, body: `A sound sacrifice — the piece can be taken, but the position is better than ever.` };
+      return { title: `${p.san} is brilliant`, body: `A sound sacrifice, the piece can be taken, but the position is better than ever.` };
     case "great":
       return { title: `${p.san} is a great move`, body: "The only move that keeps the position together. Most alternatives lose the advantage." };
     case "best":
@@ -125,7 +125,7 @@ export function explain(p: PlyReview, opts: { isMe: boolean }): { title: string;
           body = `Endgame precision matters: ${best} was the way${line ? ` (${line})` : ""}.`;
           break;
         default:
-          body = `A positional error — ${best} was stronger${line ? `: ${line}` : ""}.${refute ? ` After the move, ${refute} is the punishment.` : ""}`;
+          body = `A positional error, ${best} was stronger${line ? `: ${line}` : ""}.${refute ? ` After the move, ${refute} is the punishment.` : ""}`;
       }
       if (p.cls === "miss") body = `${who} missed the chance to punish the previous move. ${body}`;
       return { title: head, body: body + tp };

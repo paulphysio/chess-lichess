@@ -37,7 +37,7 @@ export function nodeAt(root: TreeNode, path: string[]) {
   return n;
 }
 
-/** Lines (sequences) where the player scores badly with enough games — "leaks". */
+/** Lines (sequences) where the player scores badly with enough games, "leaks". */
 export function findLeaks(root: TreeNode, minGames = 4, maxScore = 0.4) {
   const out: { path: string[]; rec: Record3 }[] = [];
   const walk = (n: TreeNode, path: string[]) => {

@@ -16,7 +16,7 @@ export async function getJson<T>(url: string, init: RequestInit = {}): Promise<T
     cache: "no-store",
   });
   if (res.status === 404) throw new UpstreamError("Player not found", 404);
-  if (res.status === 429) throw new UpstreamError("Rate limited by the chess site — try again in a minute", 429);
+  if (res.status === 429) throw new UpstreamError("Rate limited by the chess site. Try again in a minute", 429);
   if (!res.ok) throw new UpstreamError(`Upstream error ${res.status}`, 502);
   return (await res.json()) as T;
 }
@@ -28,7 +28,7 @@ export async function getText(url: string, init: RequestInit = {}): Promise<stri
     cache: "no-store",
   });
   if (res.status === 404) throw new UpstreamError("Player not found", 404);
-  if (res.status === 429) throw new UpstreamError("Rate limited by the chess site — try again in a minute", 429);
+  if (res.status === 429) throw new UpstreamError("Rate limited by the chess site. Try again in a minute", 429);
   if (!res.ok) throw new UpstreamError(`Upstream error ${res.status}`, 502);
   return res.text();
 }

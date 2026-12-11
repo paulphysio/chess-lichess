@@ -325,10 +325,10 @@ function GoalView({ goal, rating, trend, onEdit, onClear }: { goal: { target: nu
       </div>
       <p className="mt-2 text-sm text-muted">
         {done ? (
-          <span className="text-win">Goal reached — set the next one.</span>
+          <span className="text-win">Goal reached, set the next one.</span>
         ) : (
           <>
-            {goal.target - rating} points to go in {daysLeft} days — you need <span className="text-text tnum">+{Math.round(needed)}</span>/month.{" "}
+            {goal.target - rating} points to go in {daysLeft} days, you need <span className="text-text tnum">+{Math.round(needed)}</span>/month.{" "}
             {trend != null && (onTrack ? <span className="text-win">You&apos;re on track.</span> : <span className="text-loss">Current pace: {Math.round(trend)}/month.</span>)}
           </>
         )}
@@ -419,7 +419,7 @@ function Mistakes({ report, platform, username }: { report: NonNullable<ReturnTy
     "Missed mate": "You had a forced checkmate and played something else.",
     "Allowed mate": "Your king was left open to a forced mate.",
     "Opening error": "Inaccuracies in the first moves that hand over the initiative.",
-    "Endgame technique": "Errors in simplified positions — converting or holding.",
+    "Endgame technique": "Errors in simplified positions, converting or holding.",
     Positional: "Misjudging the position: weak squares, bad trades, passive pieces, wrong plans.",
   };
   return (

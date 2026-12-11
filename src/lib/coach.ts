@@ -266,11 +266,11 @@ export interface PlanItem {
 const THEME_DRILL: Record<Theme, { title: string; drill: string }> = {
   "Hung material": {
     title: "Stop hanging pieces",
-    drill: "Before every move ask three questions: what are their checks, captures and threats? Then check that the piece you're moving — and the one it was defending — is still safe.",
+    drill: "Before every move ask three questions: what are their checks, captures and threats? Then check that the piece you're moving, and the one it was defending, is still safe.",
   },
   "Missed tactic": {
     title: "Sharpen your tactics",
-    drill: "15 minutes a day of pattern puzzles (forks, pins, skewers, discovered attacks). Start with your own missed tactics in Train — they're the patterns you actually face.",
+    drill: "15 minutes a day of pattern puzzles (forks, pins, skewers, discovered attacks). Start with your own missed tactics in Train, they're the patterns you actually face.",
   },
   "Missed mate": {
     title: "Learn the mating patterns",
@@ -278,7 +278,7 @@ const THEME_DRILL: Record<Theme, { title: string; drill: string }> = {
   },
   "Allowed mate": {
     title: "Guard your king",
-    drill: "Give your king luft (h3/h6) at a quiet moment, keep a defender near it, and before each move check every enemy check — even the 'impossible' ones.",
+    drill: "Give your king luft (h3/h6) at a quiet moment, keep a defender near it, and before each move check every enemy check, even the 'impossible' ones.",
   },
   "Opening error": {
     title: "Fix your opening leaks",
@@ -311,7 +311,7 @@ export function buildPlan(input: {
     items.push({
       id: "train",
       title: "Solve your own mistakes",
-      why: `${input.dueCount} positions from your games are waiting — the exact patterns you get wrong.`,
+      why: `${input.dueCount} positions from your games are waiting, the exact patterns you get wrong.`,
       drill: "Find the move you missed. Spaced repetition brings each one back until it sticks.",
       minutes: 10,
       href: "/train",
@@ -344,7 +344,7 @@ export function buildPlan(input: {
         id: "convert",
         title: "Convert winning positions",
         why: `You were clearly winning in ${report.failedConversions.length} games you didn't win.`,
-        drill: "When you're ahead: trade pieces (not pawns), remove all counterplay before attacking, and don't rush — the win doesn't run away.",
+        drill: "When you're ahead: trade pieces (not pawns), remove all counterplay before attacking, and don't rush, the win doesn't run away.",
         minutes: 10,
       });
   }

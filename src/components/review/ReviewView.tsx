@@ -534,7 +534,7 @@ function RetryPanel({
   if (retry.status === "try")
     return (
       <div className="fade">
-        <div className="font-semibold text-gold">Your turn — find the better move</div>
+        <div className="font-semibold text-gold">Your turn, find the better move</div>
         <p className="mt-1.5 text-sm text-muted">Drag a piece, or tap a piece and then its destination.</p>
         <button onClick={onExit} className="mt-3 text-xs text-muted underline">
           Cancel
@@ -544,7 +544,7 @@ function RetryPanel({
   return (
     <div className="fade">
       <div className={`font-semibold ${retry.status === "right" ? "text-win" : "text-loss"}`}>
-        {retry.status === "right" ? `Correct — ${retry.tried} is best!` : `${retry.tried} isn't it.`}
+        {retry.status === "right" ? `Correct, ${retry.tried} is best!` : `${retry.tried} isn't it.`}
       </div>
       <p className="mt-1.5 text-sm text-muted">
         {retry.status === "right" ? `Line: ${pr.line?.slice(0, 5).join(" ")}` : "The arrow shows the engine move."}

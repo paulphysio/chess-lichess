@@ -122,7 +122,7 @@ export function Guided({
   const finishByState = (c: Chess) => {
     if (c.isCheckmate()) return finish(c.turn() !== me, c.turn() !== me ? "Checkmate!" : "You were checkmated.");
     if (goal === "draw") return finish(true, "Draw secured.");
-    return finish(goal === "plan", c.isStalemate() ? "Stalemate — the game is drawn." : "The game is drawn.");
+    return finish(goal === "plan", c.isStalemate() ? "Stalemate, the game is drawn." : "The game is drawn.");
   };
 
   async function userTurn(f: string, g: number, lastOpp?: { fenBefore: string; san: string; text: string; mistake: boolean }) {
@@ -140,7 +140,7 @@ export function Guided({
     const threat = nul ? readThreat(f, nul.lines[0], -best, them) : null;
     let oppMistake: string | null = null;
     if (lastOpp?.mistake && bestUci)
-      oppMistake = opponentError(lastOpp.fenBefore, lastOpp.san, bestUci, bestSans) ?? `Their ${lastOpp.san} was inaccurate — it gives you a chance. Find the move that makes them pay.`;
+      oppMistake = opponentError(lastOpp.fenBefore, lastOpp.san, bestUci, bestSans) ?? `Their ${lastOpp.san} was inaccurate, it gives you a chance. Find the move that makes them pay.`;
     setTurn({ fen: f, lines, best, hints: bestUci ? coachHints(f, bestUci, bestSans) : [], threat, lastOpp, oppMistake });
     setLevel(modeRef.current === "learn" ? 1 : 0);
     setShowMove(false);
@@ -216,7 +216,7 @@ export function Guided({
         return finish(true, "Draw secured.");
       }
       if (t.best >= 250) {
-        setFb({ tone: "bad", title: c.isStalemate() ? "Stalemate!" : `${san} throws away the win`, text: c.isStalemate() ? `${san} leaves their king with no legal move while not in check — that's a draw. Always leave the king a square until you can mate.` : `${san} lets the game end in a draw.` });
+        setFb({ tone: "bad", title: c.isStalemate() ? "Stalemate!" : `${san} throws away the win`, text: c.isStalemate() ? `${san} leaves their king with no legal move while not in check, that's a draw. Always leave the king a square until you can mate.` : `${san} lets the game end in a draw.` });
         setTries((x) => x + 1);
         triesRef.current += 1;
         await sleep(1500);
@@ -239,7 +239,7 @@ export function Guided({
     if (v === "bad") {
       const refute = pvToSan(after, res.lines[0]?.pv ?? [], 5);
       const r0 = res.lines[0]?.pv[0] ? applyUci(after, res.lines[0].pv[0]) : null;
-      const text = goal === "mate" && t.best >= 9000 && afterScore >= 250 ? `${san} keeps the advantage but lets the king out of the box. Mate gets further away — keep shrinking its space.` : diagnose(t.fen, san, refute, t.threat?.real);
+      const text = goal === "mate" && t.best >= 9000 && afterScore >= 250 ? `${san} keeps the advantage but lets the king out of the box. Mate gets further away, keep shrinking its space.` : diagnose(t.fen, san, refute, t.threat?.real);
       setFb({ tone: "bad", title: `${san} doesn't work`, text, arrow: r0 ? { from: r0.mv.from, to: r0.mv.to, color: THREAT } : undefined });
       triesRef.current += 1;
       setTries(triesRef.current);
@@ -264,12 +264,12 @@ export function Guided({
       });
 
     const n = stats.current.moves;
-    if (goal === "promote" && promo && afterScore >= 300) return finish(true, "New queen — and the win.");
+    if (goal === "promote" && promo && afterScore >= 300) return finish(true, "New queen, and the win.");
     if ((goal === "plan" || goal === "draw" || goal === "win") && n >= length) {
       if (goal === "win") return finish(afterScore >= 300, afterScore >= 300 ? "Winning position reached." : "The attack fizzled out.");
       return finish(true, goal === "draw" ? "You held the draw." : "Plan completed.");
     }
-    if ((goal === "mate" || goal === "promote") && n >= length) return finish(false, goal === "mate" ? "Too slow — keep the box shrinking every move." : "Out of moves — the pawn needed to run faster.");
+    if ((goal === "mate" || goal === "promote") && n >= length) return finish(false, goal === "mate" ? "Too slow, keep the box shrinking every move." : "Out of moves, the pawn needed to run faster.");
     await theirTurn(after, res.lines, g);
   }
 
@@ -375,7 +375,7 @@ export function Guided({
                 {fb.tone === "bad" ? <X className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />} {fb.title}
               </div>
               <p className="text-[length:calc(15px*var(--ts))] leading-relaxed">{fb.text}</p>
-              {fb.tone === "bad" && <p className="mt-2 text-xs text-muted">Taking it back — try again.</p>}
+              {fb.tone === "bad" && <p className="mt-2 text-xs text-muted">Taking it back, try again.</p>}
             </div>
           )}
 
@@ -387,7 +387,7 @@ export function Guided({
                   <li key={c.san} className="flex gap-2.5 text-[length:calc(15px*var(--ts))]">
                     <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: CAND_COLORS[i] }} />
                     <span>
-                      <span className="font-mono font-semibold">{c.san}</span> <span className="text-muted">— {c.text}</span>
+                      <span className="font-mono font-semibold">{c.san}</span> <span className="text-muted">{c.text}</span>
                     </span>
                   </li>
                 ))}

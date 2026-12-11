@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
-/** Page-level section: kicker + serif title, separated by a hairline — no boxes. */
+/** Page-level section: kicker + serif title, separated by a hairline, no boxes. */
 export function Section({
   id,
   kicker,

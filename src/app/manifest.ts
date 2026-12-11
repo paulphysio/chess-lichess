@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "ChessLens — think like a grandmaster",
+    name: "ChessLens: think like a grandmaster",
     short_name: "ChessLens",
     description: "Free engine reviews of every game, a personal coach, opening courses and puzzles built from your own mistakes.",
     start_url: "/?source=app",

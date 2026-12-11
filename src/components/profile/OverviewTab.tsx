@@ -19,7 +19,7 @@ export function OverviewTab({ data, a, games, tc }: { data: PlayerData; a: Analy
 
   return (
     <>
-      <Section kicker="Rating" title="The climb" sub={data.profile.platform === "chesscom" ? `Rebuilt from ${data.sampleNote} — Chess.com doesn't publish rating history.` : "Full rating history from Lichess."}>
+      <Section kicker="Rating" title="The climb" sub={data.profile.platform === "chesscom" ? `Rebuilt from ${data.sampleNote}, Chess.com doesn't publish rating history.` : "Full rating history from Lichess."}>
         <RatingChart key={tc} series={history} />
       </Section>
 

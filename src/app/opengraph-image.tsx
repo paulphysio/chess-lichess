@@ -1,11 +1,11 @@
 import { ImageResponse } from "next/og";
 import { GOLD, OG_SIZE, OgBoard, OgLogo, ogBackground, ogFonts } from "@/lib/og";
 
-export const alt = "ChessLens — think like a grandmaster";
+export const alt = "ChessLens: think like a grandmaster";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-// Morphy's Opera Game (1858), final position: 17.Rd8# — a timeless brilliancy.
+// Morphy's Opera Game (1858), final position: 17.Rd8#, a timeless brilliancy.
 const FEN = "1n1Rkb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2K5 b k - 1 17";
 
 export default async function Image() {

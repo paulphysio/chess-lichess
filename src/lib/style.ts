@@ -171,7 +171,7 @@ export function styleReport(games: Game[], opts: { avgLeftAtEnd?: number } = {})
       title: "Early queen sorties",
       value: `queen moves before move 6 in ${pct(earlyQ)} of games`,
       status: status(earlyQ <= 0.12, earlyQ <= 0.25),
-      principle: "An early queen becomes a target — your opponent develops with tempo by attacking it.",
+      principle: "An early queen becomes a target, your opponent develops with tempo by attacking it.",
       fix: "Keep the queen home until your minor pieces are developed, unless it wins material by force.",
     },
     {
@@ -221,14 +221,14 @@ export function styleReport(games: Game[], opts: { avgLeftAtEnd?: number } = {})
       gm: "Mikhail Tal",
       blurb: "You go for the king. Checks, captures and sacrifices come naturally, and you thrive in chaos.",
       study: "Tigran Petrosian",
-      studyWhy: "to learn prophylaxis — stopping your opponent's counterplay before your attack lands.",
+      studyWhy: "to learn prophylaxis, stopping your opponent's counterplay before your attack lands.",
     },
     tactics: {
       name: "The Tactician",
       gm: "Garry Kasparov",
       blurb: "Your games are short and decisive. You spot combinations and punish mistakes quickly.",
       study: "José Raúl Capablanca",
-      studyWhy: "to win the long games too — simple, clean endgame technique.",
+      studyWhy: "to win the long games too, simple, clean endgame technique.",
     },
     endgame: {
       name: "The Grinder",
@@ -254,7 +254,7 @@ export function styleReport(games: Game[], opts: { avgLeftAtEnd?: number } = {})
     range: {
       name: "The Universal",
       gm: "Viswanathan Anand",
-      blurb: "You play everything — a wide repertoire and comfort in all kinds of positions.",
+      blurb: "You play everything, a wide repertoire and comfort in all kinds of positions.",
       study: "Vladimir Kramnik",
       studyWhy: "to build a deep, reliable core repertoire you know better than your opponents.",
     },

@@ -141,7 +141,7 @@ function Comparison({ da, db }: { da: PlayerData; db: PlayerData }) {
       </div>
 
       {ratingRows.length > 0 && (
-        <Section kicker="Ratings" title="Current ratings" sub={da.profile.platform !== db.profile.platform ? "Different platforms use different rating pools — compare with care." : undefined}>
+        <Section kicker="Ratings" title="Current ratings" sub={da.profile.platform !== db.profile.platform ? "Different platforms use different rating pools, compare with care." : undefined}>
           <div className="space-y-4">
             {ratingRows.map(({ k, a, b }) => {
               const max = Math.max(a?.current ?? 0, b?.current ?? 0, 1);

@@ -42,7 +42,7 @@ export function LessonTrainer({ kind }: { kind: "middlegame" | "endgame" }) {
     <div className="mt-6">
       <p className="max-w-xl text-muted">
         {kind === "middlegame"
-          ? "Real positions with a clear plan. Play them against the engine — it shows what your opponent might do, warns you about threats and gives clues, but never the move."
+          ? "Real positions with a clear plan. Play them against the engine, it shows what your opponent might do, warns you about threats and gives clues, but never the move."
           : "The endgames every strong player knows by heart. Play them out against perfect defence, with clues when you're stuck."}
       </p>
       <div className="mt-6 divide-y divide-line border-y border-line">

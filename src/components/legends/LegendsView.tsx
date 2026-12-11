@@ -19,7 +19,7 @@ export function LegendsView() {
           Think like the <span className="gold-text italic">greats</span>.
         </h1>
         <p className="mt-4 max-w-xl text-muted">
-          The most famous games ever played, measured by Stockfish. Replay them with a full engine review — or step into the legend&apos;s shoes and guess every move.
+          The most famous games ever played, measured by Stockfish. Replay them with a full engine review, or play the legend&apos;s side and try to find each move.
         </p>
         <div className="mt-6">
           <Segmented
@@ -96,7 +96,7 @@ export function LegendsView() {
         </ol>
       )}
       <p className="py-8 text-xs text-faint">
-        Accuracy: Stockfish 19, the same measure used in your own game reviews. Historic games were played without engines — 95+ is extraordinary.
+        Accuracy: Stockfish 19, the same measure used in your own game reviews. Historic games were played without engines, 95+ is extraordinary.
       </p>
     </div>
   );

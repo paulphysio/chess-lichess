@@ -60,7 +60,7 @@ export function usePlayer(platform: Platform, username: string, opts: { lite?: b
         setState({ status: "ready", data: body });
       })
       .catch((e) => {
-        if (e.name !== "AbortError") setState({ status: "error", error: "Network error — check your connection", code: 0 });
+        if (e.name !== "AbortError") setState({ status: "error", error: "Network error. Check your connection", code: 0 });
       });
     return () => ctrl.abort();
   }, [key, platform, username, nonce, lite, enabled]);

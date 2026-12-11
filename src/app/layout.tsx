@@ -10,13 +10,13 @@ const display = Instrument_Serif({ variable: "--font-display", subsets: ["latin"
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
-  title: { default: "ChessLens — review, train and improve", template: "%s · ChessLens" },
+  title: { default: "ChessLens: review, train and improve", template: "%s · ChessLens" },
   description:
     "Free game review with Stockfish, puzzles built from your own mistakes, a personal coach and deep stats for any Chess.com or Lichess player.",
   appleWebApp: { capable: true, title: "ChessLens", statusBarStyle: "black-translucent" },
   applicationName: "ChessLens",
-  openGraph: { type: "website", siteName: "ChessLens", title: "ChessLens — think like a grandmaster", description: "Free engine reviews of every game, a personal coach and puzzles built from your own mistakes." },
-  twitter: { card: "summary_large_image", title: "ChessLens — think like a grandmaster", description: "Free engine reviews of every game, a personal coach and puzzles built from your own mistakes." },
+  openGraph: { type: "website", siteName: "ChessLens", title: "ChessLens: think like a grandmaster", description: "Free engine reviews of every game, a personal coach and puzzles built from your own mistakes." },
+  twitter: { card: "summary_large_image", title: "ChessLens: think like a grandmaster", description: "Free engine reviews of every game, a personal coach and puzzles built from your own mistakes." },
 };
 
 export const viewport: Viewport = { themeColor: "#0b0c0e", viewportFit: "cover", width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false };
@@ -25,7 +25,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <div className="glow" aria-hidden />
         <SwRegister />
         <TopBar />
         <main className="pb-nav flex-1">{children}</main>

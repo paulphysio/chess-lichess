@@ -29,16 +29,16 @@ export interface LegendGame {
 }
 
 export const LEGENDS: Legend[] = [
-  { id: "morphy", name: "Paul Morphy", years: "1837–1884", country: "USA", crown: "Unofficial world's best, 1858", style: "Lightning development, open lines, then a sudden kill.", lesson: "Develop every piece before you attack — and open the position when you're ahead in development." },
+  { id: "morphy", name: "Paul Morphy", years: "1837–1884", country: "USA", crown: "Unofficial world's best, 1858", style: "Lightning development, open lines, then a sudden kill.", lesson: "Develop every piece before you attack, and open the position when you're ahead in development." },
   { id: "anderssen", name: "Adolf Anderssen", years: "1818–1879", country: "Germany", crown: "World's leading player, 1851", style: "Romantic sacrifices: give everything, mate the king.", lesson: "Material only matters if the king survives." },
-  { id: "steinitz", name: "Wilhelm Steinitz", years: "1836–1900", country: "Austria / USA", crown: "1st World Champion, 1886–94", style: "The father of positional chess — and still a ferocious attacker.", lesson: "Accumulate small advantages; the attack comes when the position is ready." },
+  { id: "steinitz", name: "Wilhelm Steinitz", years: "1836–1900", country: "Austria / USA", crown: "1st World Champion, 1886–94", style: "The father of positional chess, and still a ferocious attacker.", lesson: "Accumulate small advantages; the attack comes when the position is ready." },
   { id: "lasker", name: "Emanuel Lasker", years: "1868–1941", country: "Germany", crown: "World Champion, 1894–1921", style: "Practical, psychological, impossible to beat.", lesson: "Play the move that is hardest for your opponent, not just the 'best' one." },
   { id: "reti", name: "Richard Réti", years: "1889–1929", country: "Czechoslovakia", crown: "Hypermodern pioneer", style: "Control the centre from a distance.", lesson: "An opponent who grabs material in the opening often pays with their king." },
-  { id: "botvinnik", name: "Mikhail Botvinnik", years: "1911–1995", country: "USSR", crown: "World Champion, 1948–57, 58–60, 61–63", style: "Scientific preparation and iron logic.", lesson: "Build the position first — the combination is the reward." },
+  { id: "botvinnik", name: "Mikhail Botvinnik", years: "1911–1995", country: "USSR", crown: "World Champion, 1948–57, 58–60, 61–63", style: "Scientific preparation and iron logic.", lesson: "Build the position first, the combination is the reward." },
   { id: "tal", name: "Mikhail Tal", years: "1936–1992", country: "Latvia / USSR", crown: "World Champion, 1960–61", style: "The Magician from Riga: sacrifices that defy calculation.", lesson: "Initiative is worth material. Make your opponent solve problems at the board." },
   { id: "fischer", name: "Bobby Fischer", years: "1943–2008", country: "USA", crown: "World Champion, 1972–75", style: "Crystal-clear, relentless, perfect technique.", lesson: "Clarity wins: active pieces, no weaknesses, then convert." },
-  { id: "kasparov", name: "Garry Kasparov", years: "b. 1963", country: "Russia", crown: "World Champion, 1985–2000", style: "Dynamic energy and the deepest preparation ever seen.", lesson: "Dynamic factors — activity, initiative, king safety — beat static ones." },
-  { id: "carlsen", name: "Magnus Carlsen", years: "b. 1990", country: "Norway", crown: "World Champion, 2013–23", style: "Universal: squeezes water from stone, attacks when it's right.", lesson: "Keep making good moves — pressure eventually breaks anyone." },
+  { id: "kasparov", name: "Garry Kasparov", years: "b. 1963", country: "Russia", crown: "World Champion, 1985–2000", style: "Dynamic energy and the deepest preparation ever seen.", lesson: "Dynamic factors, activity, initiative, king safety, beat static ones." },
+  { id: "carlsen", name: "Magnus Carlsen", years: "b. 1990", country: "Norway", crown: "World Champion, 2013–23", style: "Universal: squeezes water from stone, attacks when it's right.", lesson: "Keep making good moves, pressure eventually breaks anyone." },
 ];
 
 export const LEGEND_GAMES: LegendGame[] = [
@@ -68,7 +68,7 @@ export const LEGEND_GAMES: LegendGame[] = [
     termination: "checkmate",
     opening: "King's Gambit: Bishop's Gambit",
     pgn: "1.e4 e5 2.f4 exf4 3.Bc4 Qh4+ 4.Kf1 b5 5.Bxb5 Nf6 6.Nf3 Qh6 7.d3 Nh5 8.Nh4 Qg5 9.Nf5 c6 10.g4 Nf6 11.Rg1 cxb5 12.h4 Qg6 13.h5 Qg5 14.Qf3 Ng8 15.Bxf4 Qf6 16.Nc3 Bc5 17.Nd5 Qxb2 18.Bd6 Bxg1 19.e5 Qxa1+ 20.Ke2 Na6 21.Nxg7+ Kd8 22.Qf6+ Nxf6 23.Be7#",
-    story: "Anderssen gives a bishop, both rooks and finally his queen — and mates with three minor pieces. The most famous game ever played.",
+    story: "Anderssen gives a bishop, both rooks and finally his queen, and mates with three minor pieces. The most famous game ever played.",
   },
   {
     id: "evergreen",
@@ -82,7 +82,7 @@ export const LEGEND_GAMES: LegendGame[] = [
     termination: "checkmate",
     opening: "Evans Gambit",
     pgn: "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4 Bxb4 5.c3 Ba5 6.d4 exd4 7.O-O d3 8.Qb3 Qf6 9.e5 Qg6 10.Re1 Nge7 11.Ba3 b5 12.Qxb5 Rb8 13.Qa4 Bb6 14.Nbd2 Bb7 15.Ne4 Qf5 16.Bxd3 Qh5 17.Nf6+ gxf6 18.exf6 Rg8 19.Rad1 Qxf3 20.Rxe7+ Nxe7 21.Qxd7+ Kxd7 22.Bf5+ Ke8 23.Bd7+ Kf8 24.Bxe7#",
-    story: "A queen sacrifice on d7 followed by a double check — a combination that has stayed 'evergreen' for over 170 years.",
+    story: "A queen sacrifice on d7 followed by a double check, a combination that has stayed 'evergreen' for over 170 years.",
   },
   {
     id: "steinitz-bardeleben",
@@ -96,7 +96,7 @@ export const LEGEND_GAMES: LegendGame[] = [
     termination: "resignation",
     opening: "Giuoco Piano",
     pgn: "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6 5.d4 exd4 6.cxd4 Bb4+ 7.Nc3 d5 8.exd5 Nxd5 9.O-O Be6 10.Bg5 Be7 11.Bxd5 Bxd5 12.Nxd5 Qxd5 13.Bxe7 Nxe7 14.Re1 f6 15.Qe2 Qd7 16.Rac1 c6 17.d5 cxd5 18.Nd4 Kf7 19.Ne6 Rhc8 20.Qg4 g6 21.Ng5+ Ke8 22.Rxe7+ Kf8 23.Rf7+ Kg8 24.Rg7+ Kh8 25.Rxh7+",
-    story: "Steinitz's rook keeps checking on the 7th rank and can't be taken — every capture leads to mate. Von Bardeleben left the hall rather than resign.",
+    story: "Steinitz's rook keeps checking on the 7th rank and can't be taken, every capture leads to mate. Von Bardeleben left the hall rather than resign.",
   },
   {
     id: "lasker-bauer",
@@ -152,7 +152,7 @@ export const LEGEND_GAMES: LegendGame[] = [
     termination: "resignation",
     opening: "Caro-Kann Defence",
     pgn: "1.e4 c6 2.d3 d5 3.Nd2 e5 4.Ngf3 Nd7 5.d4 dxe4 6.Nxe4 exd4 7.Qxd4 Ngf6 8.Bg5 Be7 9.O-O-O O-O 10.Nd6 Qa5 11.Bc4 b5 12.Bd2 Qa6 13.Nf5 Bd8 14.Qh4 bxc4 15.Qg5 Nh5 16.Nh6+ Kh8 17.Qxh5 Qxa2 18.Bc3 Nf6 19.Qxf7 Qa1+ 20.Kd2 Rxf7 21.Nxf7+ Kg8 22.Rxa1 Kxf7 23.Ne5+ Ke6 24.Nxc6 Ne4+ 25.Ke3 Bb6+ 26.Bd4",
-    story: "Tal leaves his bishop hanging, sends his knights deep into Black's camp and gives his queen — against a former world champion.",
+    story: "Tal leaves his bishop hanging, sends his knights deep into Black's camp and gives his queen, against a former world champion.",
   },
   {
     id: "tal-larsen",
@@ -166,7 +166,7 @@ export const LEGEND_GAMES: LegendGame[] = [
     termination: "resignation",
     opening: "Sicilian Defence: Scheveningen",
     pgn: "1.e4 c5 2.Nf3 Nc6 3.d4 cxd4 4.Nxd4 e6 5.Nc3 d6 6.Be3 Nf6 7.f4 Be7 8.Qf3 O-O 9.O-O-O Qc7 10.Ndb5 Qb8 11.g4 a6 12.Nd4 Nxd4 13.Bxd4 b5 14.g5 Nd7 15.Bd3 b4 16.Nd5 exd5 17.exd5 f5 18.Rde1 Rf7 19.h4 Bb7 20.Bxf5 Rxf5 21.Rxe7 Ne5 22.Qe4 Qf8 23.fxe5 Rf4 24.Qe3 Rf3 25.Qe2 Qxe7 26.Qxf3 dxe5 27.Re1 Rd8 28.Rxe5 Qd6 29.Qf4 Rf8 30.Qe4 b3 31.axb3 Rf1+ 32.Kd2 Qb4+ 33.c3 Qd6 34.Bc5 Qxc5 35.Re8+ Rf8 36.Qe6+ Kh8 37.Qf7",
-    story: "The decisive game of a Candidates match: 16.Nd5!? — a sacrifice even Tal admitted he couldn't fully calculate. Larsen never recovered.",
+    story: "The decisive game of a Candidates match: 16.Nd5!?, a sacrifice even Tal admitted he couldn't fully calculate. Larsen never recovered.",
   },
   {
     id: "byrne-fischer",

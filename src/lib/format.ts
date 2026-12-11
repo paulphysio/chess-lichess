@@ -14,7 +14,7 @@ export const TIME_CLASS_LABEL: Record<TimeClass, string> = {
   other: "Other",
 };
 
-/** Series colors — validated to stay distinct on the dark surface. */
+/** Series colors, validated to stay distinct on the dark surface. */
 export const TIME_CLASS_COLOR: Record<string, string> = {
   bullet: "#22d3ee",
   blitz: "#facc15",

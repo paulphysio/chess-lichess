@@ -156,7 +156,7 @@ function Guess({ g }: { g: LegendGame }) {
     }
     setSel(null);
     if (m.san === cur.san || m.from + m.to === cur.uci.slice(0, 4)) {
-      setMsg({ tone: "good", text: tries === 0 ? `Exactly what ${short} played: ${cur.san}.` : `Yes — ${cur.san}. You found it.` });
+      setMsg({ tone: "good", text: tries === 0 ? `Exactly what ${short} played: ${cur.san}.` : `Yes, ${cur.san}. You found it.` });
       advance(tries === 0);
       return true;
     }
@@ -257,7 +257,7 @@ function Guess({ g }: { g: LegendGame }) {
               You matched {short} on <span className="text-gold">{pct}%</span> of moves<span className="text-gold">.</span>
             </div>
             <p className="mt-2 text-sm text-muted">
-              {pct >= 70 ? `You see the board like ${short}.` : pct >= 40 ? `Strong — you found many of ${short}'s ideas.` : `${short}'s moves are hard to find. Replay it and watch for the ideas behind them.`} Open the engine review to see where the brilliant moves were.
+              {pct >= 70 ? `You see the board like ${short}.` : pct >= 40 ? `Strong, you found many of ${short}'s ideas.` : `${short}'s moves are hard to find. Replay it and watch for the ideas behind them.`} Open the engine review to see where the brilliant moves were.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button

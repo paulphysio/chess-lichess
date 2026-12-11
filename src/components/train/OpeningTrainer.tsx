@@ -56,7 +56,7 @@ export function OpeningTrainer({ me }: { me: Me }) {
   return (
     <div className="mt-6">
       <p className="max-w-xl text-muted">
-        Learn the <span className="text-text">idea</span> behind every move, not just the moves. Your opponent varies their replies — and when they make a classic mistake, you&apos;ll learn why it&apos;s a mistake and how to punish it.
+        Learn the <span className="text-text">idea</span> behind every move, not just the moves. Your opponent varies their replies, and when they make a classic mistake, you&apos;ll learn why it&apos;s a mistake and how to punish it.
       </p>
       {(["white", "black"] as const).map((side) => (
         <section key={side} className="mt-8">
@@ -294,9 +294,9 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
           onDone={() => onFinish(sans.join(" "))}
           intro={
             <div className="mb-5 rounded-xl bg-surface p-4">
-              <div className="eyebrow mb-1 text-gold">Out of book — now play the plan</div>
+              <div className="eyebrow mb-1 text-gold">Out of book, now play the plan</div>
               <p className="text-sm text-muted">
-                You know the theory. The coach plays on to move {bookUserMoves + length}: orange arrows show what your opponent might do, red ones their threats, and clues guide you — never the move itself.
+                You know the theory. The coach plays on to move {bookUserMoves + length}: orange arrows show what your opponent might do, red ones their threats, and clues guide you, never the move itself.
               </p>
             </div>
           }
@@ -373,8 +373,8 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
                   <li key={p.node.san} className="flex gap-2.5 text-[length:calc(15px*var(--ts))]">
                     <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: PREVIEW[i] }} />
                     <span>
-                      <span className="font-mono font-semibold">{p.node.san}</span>{" "}
-                      <span className="text-muted">— {p.node.mistake ? "a tempting move that's actually a mistake. If they play it, you'll learn how to punish it." : p.node.why}</span>
+                      <span className="font-mono font-semibold">{p.node.san}:</span>{" "}
+                      <span className="text-muted">{p.node.mistake ? "a tempting move that's actually a mistake. If they play it, you'll learn how to punish it." : p.node.why}</span>
                     </span>
                   </li>
                 ))}
@@ -412,7 +412,7 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
               )}
               {wrong && (
                 <p className="fade mt-3 text-sm text-loss">
-                  {wrong} isn&apos;t the move in this line{mode === "learn" ? " — re-read the idea above." : "."}
+                  {wrong} isn&apos;t the move in this line{mode === "learn" ? ", re-read the idea above." : "."}
                 </p>
               )}
               <div className="mt-4 flex flex-wrap gap-3">

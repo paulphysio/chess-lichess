@@ -71,7 +71,7 @@ export function tiltReport(games: Game[]): TiltReport | null {
       body: `Your score drops to ${pct(score(stopRule === 2 ? afterTwo : afterThree))} after ${stopRule} straight losses, versus ${pct(base)} when you start fresh. Make it a rule: ${stopRule} losses in a row → take a 20-minute break.`,
     };
   else if (afterLoss.n >= 8 && score(afterLoss) >= score(afterWin))
-    verdict = { tone: "good", title: "Ice cold after losses", body: `You score ${pct(score(afterLoss))} right after a loss — losses don't shake you.` };
+    verdict = { tone: "good", title: "Ice cold after losses", body: `You score ${pct(score(afterLoss))} right after a loss, losses don't shake you.` };
   else verdict = { tone: "neutral", title: "Mostly steady", body: `After a win you score ${pct(score(afterWin))}, after a loss ${pct(score(afterLoss))}.` };
 
   return {
@@ -172,7 +172,7 @@ export function clockReport(games: Game[]): ClockReport | null {
     r.verdict = {
       tone: "bad",
       title: "Time trouble is costing you",
-      body: `You fall under 10% of your clock in ${pct(r.troubleRate * 100)} of games and score ${pct(score(troubleScore) * 100)} in them, versus ${pct(score(calmScore) * 100)} otherwise. Spend less in the opening — you use ${pct(r.openingSpend)} of your time on the first 10 moves.`,
+      body: `You fall under 10% of your clock in ${pct(r.troubleRate * 100)} of games and score ${pct(score(troubleScore) * 100)} in them, versus ${pct(score(calmScore) * 100)} otherwise. Spend less in the opening, you use ${pct(r.openingSpend)} of your time on the first 10 moves.`,
     };
   else if (r.avgLeftAtEnd > 55 && r.troubleRate < 0.1)
     r.verdict = {

@@ -396,7 +396,7 @@ function buildInsights(a: Analytics): Insight[] {
     out.push({ tone: "good", title: "Giant killer", body: `${pct(score(up))} score against opponents rated 100+ above you.` });
   const down = a.ratingGap.slice(0, 2).reduce((s, r) => ({ n: s.n + r.n, win: s.win + r.win, loss: s.loss + r.loss, draw: s.draw + r.draw }), emptyRecord());
   if (down.n >= 6 && score(down) < 0.65)
-    out.push({ tone: "bad", title: "Slips vs. lower-rated", body: `Only ${pct(score(down))} against opponents 100+ below you — expected is ~70%+.` });
+    out.push({ tone: "bad", title: "Slips vs. lower-rated", body: `Only ${pct(score(down))} against opponents 100+ below you, where ~70% is expected.` });
 
   if (a.streaks.longestWin >= 5)
     out.push({ tone: "good", title: `${a.streaks.longestWin}-game win streak`, body: `Longest run of consecutive wins in this sample.` });
