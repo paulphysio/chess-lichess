@@ -274,11 +274,11 @@ function Ladder({ rating, trend, tc, owner }: { rating: number; trend: number | 
           >
             <label className="text-sm">
               <div className="eyebrow mb-1">Target rating</div>
-              <input value={target} onChange={(e) => setTarget(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className="h-10 w-28 rounded-full bg-surface px-4 tnum outline-none ring-1 ring-line focus:ring-gold/60" />
+              <input value={target} onChange={(e) => setTarget(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className="h-10 w-28 rounded-full text-base bg-surface px-4 tnum outline-none ring-1 ring-line focus:ring-gold/60" />
             </label>
             <label className="text-sm">
               <div className="eyebrow mb-1">By</div>
-              <select value={months} onChange={(e) => setMonths(e.target.value)} className="h-10 rounded-full bg-surface px-4 outline-none ring-1 ring-line">
+              <select value={months} onChange={(e) => setMonths(e.target.value)} className="h-10 rounded-full text-base bg-surface px-4 outline-none ring-1 ring-line">
                 {[1, 3, 6, 12].map((m) => (
                   <option key={m} value={m}>
                     {m} month{m > 1 ? "s" : ""}

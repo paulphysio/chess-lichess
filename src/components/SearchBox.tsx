@@ -103,7 +103,7 @@ export function SearchBox({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search player…"
-          className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-faint"
+          className="min-w-0 flex-1 bg-transparent px-2 text-base sm:text-sm outline-none placeholder:text-faint"
           aria-label="Username"
           autoCapitalize="none"
           autoCorrect="off"

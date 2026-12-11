@@ -48,7 +48,7 @@ export function Compare({ initialA, initialB }: { initialA?: string; initialB?: 
         <h1 className="mt-2 font-display text-[40px] leading-[1.02] tracking-tight sm:text-6xl">Compare players</h1>
         <p className="mt-2 text-muted">Across Chess.com and Lichess, side by side.</p>
       </header>
-      <div className="mt-6 grid items-center gap-3 md:grid-cols-[1fr_auto_1fr]">
+      <div className="mt-6 grid grid-cols-1 items-center gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <PlayerInput key={`a-${initialA}`} value={a} color={A_COL} onSubmit={(w) => set("a", w)} />
         <span className="mx-auto font-display text-xl italic text-gold">vs</span>
         <PlayerInput key={`b-${initialB}`} value={b} color={B_COL} onSubmit={(w) => set("b", w)} />
@@ -67,7 +67,7 @@ function PlayerInput({ value, color, onSubmit }: { value: Who | null; color: str
         e.preventDefault();
         if (q.trim()) onSubmit({ platform, username: q.trim() });
       }}
-      className="flex items-center gap-1 rounded-full bg-surface p-1 ring-1 ring-line focus-within:ring-line-strong"
+      className="flex w-full min-w-0 items-center gap-1 rounded-full bg-surface p-1 ring-1 ring-line focus-within:ring-line-strong"
       style={{ boxShadow: `inset 3px 0 0 ${color}` }}
     >
       <PlatformToggle value={platform} onChange={setPlatform} size="sm" />

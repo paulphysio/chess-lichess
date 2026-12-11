@@ -25,7 +25,7 @@ export function GamesTab({ a, games, platform, username }: { a: Analytics; games
         <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex flex-1 items-center gap-2 rounded-full bg-surface px-4 ring-1 ring-line focus-within:ring-line-strong">
             <Search className="h-4 w-4 text-faint" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Opponent or opening" className="h-10 w-full bg-transparent text-sm outline-none placeholder:text-faint" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Opponent or opening" className="h-10 w-full bg-transparent text-base sm:text-sm outline-none placeholder:text-faint" />
           </div>
           <Segmented
             size="sm"
