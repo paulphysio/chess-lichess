@@ -27,10 +27,10 @@ export function Radar({ axes, size = 260, color = "var(--gold)" }: { axes: { lab
         const [x, y] = pt(i, 122);
         return (
           <g key={ax.label}>
-            <text x={x} y={y - 5} textAnchor="middle" className="fill-muted text-[10px]">
+            <text x={x} y={y - 5} textAnchor="middle" className="fill-muted text-[length:calc(10px*var(--ts))]">
               {ax.label}
             </text>
-            <text x={x} y={y + 8} textAnchor="middle" className="fill-text text-[11px] font-semibold tnum">
+            <text x={x} y={y + 8} textAnchor="middle" className="fill-text text-[length:calc(11px*var(--ts))] font-semibold tnum">
               {ax.value}
             </text>
           </g>

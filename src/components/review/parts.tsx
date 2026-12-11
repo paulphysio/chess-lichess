@@ -36,7 +36,7 @@ export function EvalBar({ cp, mate, orientation }: { cp: number; mate?: number; 
         style={orientation === "white" ? { bottom: 0, height: `${whitePct}%` } : { top: 0, height: `${whitePct}%` }}
       />
       <span
-        className={`absolute inset-x-0 hidden text-center text-[8px] font-bold sm:block ${whiteAhead ? "text-black" : "text-white"}`}
+        className={`absolute inset-x-0 hidden text-center text-[length:calc(8px*var(--ts))] font-bold sm:block ${whiteAhead ? "text-black" : "text-white"}`}
         style={(orientation === "white") === whiteAhead ? { bottom: 3 } : { top: 3 }}
       >
         {label.replace("+", "")}
@@ -136,7 +136,7 @@ export function explain(p: PlyReview, opts: { isMe: boolean }): { title: string;
 export function ClassTable({ review, whiteName, blackName }: { review: GameReview; whiteName: string; blackName: string }) {
   return (
     <div className="text-sm">
-      <div className="grid grid-cols-[1fr_56px_56px] items-center gap-2 pb-2 text-[11px] text-faint">
+      <div className="grid grid-cols-[1fr_56px_56px] items-center gap-2 pb-2 text-[length:calc(11px*var(--ts))] text-faint">
         <span />
         <span className="truncate text-center">{whiteName}</span>
         <span className="truncate text-center">{blackName}</span>

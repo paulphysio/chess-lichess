@@ -334,7 +334,7 @@ function Loaded({ game, platform, username }: { game: Game; platform: Platform; 
                     </div>
                   </div>
                 </div>
-                {ex.body && <p className="mt-3 text-[15px] leading-relaxed text-text/90">{ex.body}</p>}
+                {ex.body && <p className="mt-3 text-[length:calc(15px*var(--ts))] leading-relaxed text-text/90">{ex.body}</p>}
                 {!CLS_META[pr.cls].good && pr.best && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Button size="sm" onClick={startRetry}>
@@ -403,7 +403,7 @@ function Loaded({ game, platform, username }: { game: Game; platform: Platform; 
                         </span>
                         <span className="font-mono font-semibold">{p.san}</span>
                         <span className="truncate text-xs text-muted">{p.color === myColor ? username : game.opponent.username}</span>
-                        {p.theme && <span className="ml-auto shrink-0 text-[11px] text-faint">{p.theme}</span>}
+                        {p.theme && <span className="ml-auto shrink-0 text-[length:calc(11px*var(--ts))] text-faint">{p.theme}</span>}
                       </button>
                     ))}
                   </div>
@@ -461,7 +461,7 @@ function AccuracyBlock({ name, acc, color, highlight, pending }: { name: string;
         <span className="truncate">{name}</span>
       </div>
       <div className={`mt-1 text-4xl font-semibold tracking-tight tnum ${highlight ? "text-gold" : ""}`}>{acc != null ? acc.toFixed(1) : pending ? <span className="animate-pulse text-faint">··</span> : "—"}</div>
-      <div className="text-[11px] text-faint">{pending ? "calculating…" : "accuracy"}</div>
+      <div className="text-[length:calc(11px*var(--ts))] text-faint">{pending ? "calculating…" : "accuracy"}</div>
     </div>
   );
 }

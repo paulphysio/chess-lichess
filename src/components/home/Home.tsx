@@ -43,12 +43,12 @@ function Welcome() {
       <div className="grid items-center gap-10 pt-10 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pt-24">
         <div className="rise">
           <div className="kicker">Chess.com · Lichess</div>
-          <h1 className="mt-3 font-display text-[46px] leading-[0.98] tracking-tight sm:text-7xl">
+          <h1 className="mt-3 font-display text-[length:calc(46px*var(--ts))] leading-[0.98] tracking-tight sm:text-7xl">
             Play a game.
             <br />
             <span className="gold-text italic">Learn why</span> you won or lost.
           </h1>
-          <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-muted">
+          <p className="mt-5 max-w-lg text-[length:calc(17px*var(--ts))] leading-relaxed text-muted">
             Save your username once. After every game, come back for a full engine review, your brilliant moves, and a coach that turns your mistakes into a training plan.
           </p>
           <div className="mt-8 max-w-lg">
@@ -122,7 +122,7 @@ function Hub({ me }: { me: Me }) {
         {data ? <Avatar src={data.profile.avatar} name={me.username} size={52} /> : <div className="shimmer h-[52px] w-[52px] rounded-full" />}
         <div className="min-w-0 flex-1">
           <div className="text-sm text-muted">{greeting()},</div>
-          <Link href={base} className="flex items-center gap-2 truncate font-display text-[32px] leading-tight tracking-tight">
+          <Link href={base} className="flex items-center gap-2 truncate font-display text-[length:calc(32px*var(--ts))] leading-tight tracking-tight">
             {data?.profile.title && <TitleBadge title={data.profile.title} />}
             {data?.profile.username ?? me.username}
           </Link>
@@ -138,7 +138,7 @@ function Hub({ me }: { me: Me }) {
             .filter((r) => r.current && ["bullet", "blitz", "rapid", "daily", "classical"].includes(r.key))
             .map((r) => (
               <Link key={r.key} href={base} className="shrink-0 px-5 first:pl-0">
-                <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted">
+                <div className="flex items-center gap-1.5 text-[length:calc(11px*var(--ts))] uppercase tracking-wider text-muted">
                   <span className="h-1.5 w-1.5 rounded-full" style={{ background: TIME_CLASS_COLOR[r.key as TimeClass] }} />
                   {TIME_CLASS_LABEL[r.key as TimeClass]}
                 </div>
@@ -232,7 +232,7 @@ function LastGame({ me, game, reviewed, acc }: { me: Me; game: Game; reviewed: b
             <span className={`text-sm font-semibold tnum ${game.ratingDiff > 0 ? "text-win" : game.ratingDiff < 0 ? "text-loss" : "text-muted"}`}>{signed(game.ratingDiff)}</span>
           )}
         </div>
-        <div className="mt-2 font-display text-[28px] leading-tight tracking-tight">
+        <div className="mt-2 font-display text-[length:calc(28px*var(--ts))] leading-tight tracking-tight">
           {verb} <span className="italic">{game.opponent.username}</span>
           {game.opponent.rating && <span className="ml-2 align-middle font-sans text-base text-muted tnum">{game.opponent.rating}</span>}
         </div>
@@ -287,7 +287,7 @@ export function WatchRow({ p }: { p: Me }) {
       {main && (
         <div className="text-right">
           <div className="font-semibold tnum">{main.current}</div>
-          <div className="text-[11px] text-muted">{TIME_CLASS_LABEL[main.key as TimeClass]}</div>
+          <div className="text-[length:calc(11px*var(--ts))] text-muted">{TIME_CLASS_LABEL[main.key as TimeClass]}</div>
         </div>
       )}
     </Link>

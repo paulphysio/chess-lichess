@@ -18,7 +18,7 @@ export function GameRow({ g, platform, username, compact }: { g: Game; platform:
     <Link href={gameHref(platform, username, g)} className="group flex items-center gap-3 py-3 transition active:bg-surface/60 sm:px-2 sm:hover:bg-surface/60 sm:rounded-xl">
       <ResultDot result={g.result} />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 text-[15px]">
+        <div className="flex items-center gap-1.5 text-[length:calc(15px*var(--ts))]">
           <span className={`h-2.5 w-2.5 shrink-0 rounded-[3px] ring-1 ring-line-strong ${g.color === "white" ? "bg-[#24272c]" : "bg-[#eceae4]"}`} />
           <TitleBadge title={g.opponent.title} />
           <span className="truncate font-medium">{g.opponent.username}</span>
@@ -44,7 +44,7 @@ export function GameRow({ g, platform, username, compact }: { g: Game; platform:
         ) : (
           <div className="text-xs font-medium text-gold">Review</div>
         )}
-        <div className="text-[11px] text-faint">{acc != null ? "accuracy" : compact ? "" : timeAgo(g.endTime)}</div>
+        <div className="text-[length:calc(11px*var(--ts))] text-faint">{acc != null ? "accuracy" : compact ? "" : timeAgo(g.endTime)}</div>
       </div>
       <ChevronRight className="h-4 w-4 shrink-0 text-faint transition group-hover:translate-x-0.5" />
     </Link>

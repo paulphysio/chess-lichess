@@ -85,7 +85,7 @@ function Loaded({ data, onRefresh }: { data: PlayerData; onRefresh: () => void }
             />
           </div>
         )}
-        <p className="pt-3 text-[11px] text-faint">
+        <p className="pt-3 text-[length:calc(11px*var(--ts))] text-faint">
           {a.total.n} {tc === "all" ? "" : `${tc} `}games{a.span.from ? ` · ${fmtDate(a.span.from, { month: "short", day: "numeric" })} – ${fmtDate(a.span.to, { month: "short", day: "numeric", year: "numeric" })}` : ""} ·{" "}
           {data.sampleNote}
         </p>
@@ -143,7 +143,7 @@ function Hero({ data, onRefresh }: { data: PlayerData; onRefresh: () => void }) 
               </>
             )}
           </div>
-          <h1 className="mt-1 flex items-center gap-2 text-[28px] font-semibold leading-tight tracking-tight sm:text-5xl">
+          <h1 className="mt-1 flex items-center gap-2 text-[length:calc(28px*var(--ts))] font-semibold leading-tight tracking-tight sm:text-5xl">
             <TitleBadge title={p.title} />
             <span className="truncate">{p.username}</span>
           </h1>
@@ -253,12 +253,12 @@ function RatingStrip({ data, active, onSelect }: { data: PlayerData; active: str
               {r.label}
               {r.prog != null && r.prog !== 0 && <span className={`ml-auto tnum ${r.prog > 0 ? "text-win" : "text-loss"}`}>{signed(r.prog)}</span>}
             </div>
-            <div className="mt-1 text-[28px] font-semibold leading-none tracking-tight tnum sm:text-[32px]">
+            <div className="mt-1 text-[length:calc(28px*var(--ts))] font-semibold leading-none tracking-tight tnum sm:text-[length:calc(32px*var(--ts))]">
               {fmtNum(r.current)}
               {r.provisional && <span className="text-base text-muted">?</span>}
             </div>
             <div className="mt-2 flex items-end justify-between gap-2">
-              <span className="text-[11px] text-muted">
+              <span className="text-[length:calc(11px*var(--ts))] text-muted">
                 {r.best ? (
                   atPeak ? (
                     <span className="text-gold">
@@ -295,7 +295,7 @@ function ProfileSkeleton({ platform, username }: { platform: Platform; username:
       <div className="flex items-center gap-4">
         <div className="shimmer h-[72px] w-[72px] rounded-full sm:h-24 sm:w-24" />
         <div className="min-w-0">
-          <div className="text-[28px] font-semibold tracking-tight sm:text-5xl">{username}</div>
+          <div className="text-[length:calc(28px*var(--ts))] font-semibold tracking-tight sm:text-5xl">{username}</div>
           <div className="mt-2 flex items-center gap-2 text-sm text-muted">
             <span className="relative flex h-2 w-2">
               <span className="absolute h-full w-full animate-ping rounded-full bg-gold opacity-70" />

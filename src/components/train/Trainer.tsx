@@ -38,7 +38,7 @@ export function Trainer({ me }: { me: Me }) {
     <div className="mx-auto max-w-5xl px-4 sm:px-6">
       <header className="pt-8 sm:pt-12">
         <div className="kicker">Train</div>
-        <h1 className="mt-2 font-display text-[40px] leading-[1.02] tracking-tight sm:text-6xl">
+        <h1 className="mt-2 font-display text-[length:calc(40px*var(--ts))] leading-[1.02] tracking-tight sm:text-6xl">
           {title[tab][0]}
           <span className="gold-text italic">{title[tab][1]}</span>.
         </h1>
@@ -370,7 +370,7 @@ function PuzzleView({ p, me, index, total, onGraded, onNext }: { p: Puzzle; me: 
           </span>
         </div>
 
-        <div className="mt-5 space-y-3 text-[15px] leading-relaxed">
+        <div className="mt-5 space-y-3 text-[length:calc(15px*var(--ts))] leading-relaxed">
           {story.opp && (
             <p className="text-muted">
               <span className="font-semibold text-text">Their mistake. </span>
@@ -390,8 +390,8 @@ function PuzzleView({ p, me, index, total, onGraded, onNext }: { p: Puzzle; me: 
             </div>
             <ol className="space-y-2.5">
               {clues.slice(0, clueLevel).map((c, i) => (
-                <li key={i} className="fade flex gap-3 text-[15px]">
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold/15 text-[11px] font-bold text-gold">{i + 1}</span>
+                <li key={i} className="fade flex gap-3 text-[length:calc(15px*var(--ts))]">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold/15 text-[length:calc(11px*var(--ts))] font-bold text-gold">{i + 1}</span>
                   <span>{c.text}</span>
                 </li>
               ))}
@@ -425,7 +425,7 @@ function PuzzleView({ p, me, index, total, onGraded, onNext }: { p: Puzzle; me: 
         {done && (
           <div className="fade mt-5 border-t border-line pt-5">
             <div className="eyebrow mb-2 text-win">Why it works</div>
-            <p className="text-[15px] leading-relaxed">{alt ? `${tried?.san} is just as strong as the engine's choice, ${p.solutionSan[0]}. ${story.why}` : story.why}</p>
+            <p className="text-[length:calc(15px*var(--ts))] leading-relaxed">{alt ? `${tried?.san} is just as strong as the engine's choice, ${p.solutionSan[0]}. ${story.why}` : story.why}</p>
             {lineFens.length > 1 && <p className="mt-2 text-sm text-muted">Step through the line under the board to see how it plays out.</p>}
             <div className="mt-5 rounded-xl bg-gold/10 p-4">
               <div className="eyebrow text-gold">Remember</div>

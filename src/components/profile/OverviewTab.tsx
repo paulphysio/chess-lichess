@@ -62,7 +62,7 @@ export function OverviewTab({ data, a, games, tc }: { data: PlayerData; a: Analy
           <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
             {a.insights.map((i, k) => (
               <Tone key={k} tone={i.tone}>
-                <div className="text-[15px] font-semibold">{i.title}</div>
+                <div className="text-[length:calc(15px*var(--ts))] font-semibold">{i.title}</div>
                 <p className="mt-1 text-sm leading-relaxed text-muted">{i.body}</p>
               </Tone>
             ))}
@@ -78,7 +78,7 @@ export function OverviewTab({ data, a, games, tc }: { data: PlayerData; a: Analy
             </div>
             <div className="space-y-6">
               <Tone tone="neutral">
-                <div className="text-[15px] font-semibold">To round out your game, study {style.archetype.study}</div>
+                <div className="text-[length:calc(15px*var(--ts))] font-semibold">To round out your game, study {style.archetype.study}</div>
                 <p className="mt-1 text-sm text-muted">Their games will teach you {style.archetype.studyWhy}</p>
               </Tone>
               <p className="text-xs text-faint">Based on {style.sample} games: aggression from checks, captures, gambits and opposite-side castling; endgame from how often your games reach one; speed from your clock.</p>
@@ -137,7 +137,7 @@ export function OverviewTab({ data, a, games, tc }: { data: PlayerData; a: Analy
                     </div>
                     <div className="space-y-2.5">
                       {items.slice(0, 4).map((i) => (
-                        <div key={i.label} className="text-[11px]">
+                        <div key={i.label} className="text-[length:calc(11px*var(--ts))]">
                           <div className="mb-1 flex justify-between gap-1">
                             <span className="truncate text-muted">{i.label}</span>
                             <span className="tnum">{fmtPct(i.n / total)}</span>
@@ -147,7 +147,7 @@ export function OverviewTab({ data, a, games, tc }: { data: PlayerData; a: Analy
                           </div>
                         </div>
                       ))}
-                      {!items.length && <div className="text-[11px] text-faint">None</div>}
+                      {!items.length && <div className="text-[length:calc(11px*var(--ts))] text-faint">None</div>}
                     </div>
                   </div>
                 );

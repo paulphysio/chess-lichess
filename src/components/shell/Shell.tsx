@@ -23,7 +23,7 @@ export function TopBar() {
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:h-16 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <LogoMark className="h-7 w-7" />
-          <span className="text-[15px] font-semibold tracking-tight">
+          <span className="text-[length:calc(15px*var(--ts))] font-semibold tracking-tight">
             Chess<span className="text-gold">Lens</span>
           </span>
         </Link>
@@ -65,7 +65,7 @@ export function BottomNav() {
           const active = t.match(path);
           const Icon = t.icon;
           return (
-            <Link key={t.href} href={t.href} className={`flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition ${active ? "text-gold" : "text-faint"}`}>
+            <Link key={t.href} href={t.href} className={`flex flex-col items-center justify-center gap-1 text-[length:calc(10px*var(--ts))] font-medium transition ${active ? "text-gold" : "text-faint"}`}>
               <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.2 : 1.8} />
               {t.label}
             </Link>

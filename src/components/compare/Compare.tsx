@@ -45,7 +45,7 @@ export function Compare({ initialA, initialB }: { initialA?: string; initialB?: 
     <div className="mx-auto max-w-4xl px-4 sm:px-6">
       <header className="pt-8 sm:pt-12">
         <div className="kicker">Head to head</div>
-        <h1 className="mt-2 font-display text-[40px] leading-[1.02] tracking-tight sm:text-6xl">Compare players</h1>
+        <h1 className="mt-2 font-display text-[length:calc(40px*var(--ts))] leading-[1.02] tracking-tight sm:text-6xl">Compare players</h1>
         <p className="mt-2 text-muted">Across Chess.com and Lichess, side by side.</p>
       </header>
       <div className="mt-6 grid grid-cols-1 items-center gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
@@ -155,7 +155,7 @@ function Comparison({ da, db }: { da: PlayerData; db: PlayerData }) {
                       <div className="ml-auto h-full rounded-full transition-[width] duration-700" style={{ width: w(a?.current), background: A_COL }} />
                     </div>
                   </div>
-                  <div className="text-center text-[11px] capitalize" style={{ color: TIME_CLASS_COLOR[k] }}>
+                  <div className="text-center text-[length:calc(11px*var(--ts))] capitalize" style={{ color: TIME_CLASS_COLOR[k] }}>
                     {k}
                   </div>
                   <div className="flex items-center gap-2">

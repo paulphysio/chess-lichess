@@ -66,7 +66,7 @@ export function GamesTab({ a, games, platform, username }: { a: Analytics; games
                       <TitleBadge title={o.title} />
                       {o.username}
                     </div>
-                    <div className="text-[11px] text-muted tnum">
+                    <div className="text-[length:calc(11px*var(--ts))] text-muted tnum">
                       {o.rec.n} games · avg {o.avgRating || "—"}
                     </div>
                   </div>
@@ -104,11 +104,11 @@ function Mini({ games, platform, username, gap }: { games: Game[]; platform: Pla
               <TitleBadge title={g.opponent.title} />
               {g.opponent.username}
             </div>
-            <div className="text-[11px] text-muted">{fmtDate(g.endTime)}</div>
+            <div className="text-[length:calc(11px*var(--ts))] text-muted">{fmtDate(g.endTime)}</div>
           </div>
           <div className="text-right">
             <div className="font-semibold tnum">{g.opponent.rating}</div>
-            {gap && g.rating && g.opponent.rating && <div className="text-[11px] text-loss tnum">{signed(g.opponent.rating - g.rating)}</div>}
+            {gap && g.rating && g.opponent.rating && <div className="text-[length:calc(11px*var(--ts))] text-loss tnum">{signed(g.opponent.rating - g.rating)}</div>}
           </div>
         </Link>
       ))}

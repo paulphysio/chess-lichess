@@ -25,7 +25,7 @@ export function Section({
         <header className="mb-6 flex flex-wrap items-end gap-x-4 gap-y-3">
           <div className="min-w-0">
             {kicker && <div className="kicker mb-1.5">{kicker}</div>}
-            {title && <h2 className="font-display text-[30px] leading-[1.05] tracking-tight sm:text-[40px]">{title}</h2>}
+            {title && <h2 className="font-display text-[length:calc(30px*var(--ts))] leading-[1.05] tracking-tight sm:text-[length:calc(40px*var(--ts))]">{title}</h2>}
             {sub && <p className="mt-1.5 max-w-xl text-sm text-muted">{sub}</p>}
           </div>
           {right && <div className="ml-auto">{right}</div>}
@@ -42,7 +42,7 @@ export function Block({ title, note, right, children, className = "" }: { title:
     <div className={className}>
       <div className="mb-4 flex items-start gap-3">
         <div className="min-w-0">
-          <h3 className="text-[15px] font-semibold tracking-tight">{title}</h3>
+          <h3 className="text-[length:calc(15px*var(--ts))] font-semibold tracking-tight">{title}</h3>
           {note && <p className="mt-0.5 text-xs leading-relaxed text-muted">{note}</p>}
         </div>
         {right && <div className="ml-auto shrink-0">{right}</div>}
@@ -90,7 +90,7 @@ export function Segmented<T extends string>({
           } ${value === o.value ? "bg-surface-3 text-text shadow-[0_1px_0_rgb(255_255_255/0.06)_inset]" : "text-muted hover:text-text"}`}
         >
           {o.label}
-          {o.count != null && <span className={`text-[10px] tnum ${value === o.value ? "text-gold" : "text-faint"}`}>{o.count}</span>}
+          {o.count != null && <span className={`text-[length:calc(10px*var(--ts))] tnum ${value === o.value ? "text-gold" : "text-faint"}`}>{o.count}</span>}
         </button>
       ))}
     </div>
@@ -99,13 +99,13 @@ export function Segmented<T extends string>({
 
 export function TitleBadge({ title }: { title?: string }) {
   if (!title) return null;
-  return <span className="rounded-[4px] bg-[#a13a2b] px-1 py-px text-[10px] font-bold leading-none tracking-wide text-white">{title}</span>;
+  return <span className="rounded-[4px] bg-[#a13a2b] px-1 py-px text-[length:calc(10px*var(--ts))] font-bold leading-none tracking-wide text-white">{title}</span>;
 }
 
 export function ResultDot({ result, size = "md" }: { result: "win" | "loss" | "draw"; size?: "sm" | "md" }) {
   const map = { win: ["W", "bg-win/15 text-win"], loss: ["L", "bg-loss/15 text-loss"], draw: ["D", "bg-draw/15 text-draw"] } as const;
   return (
-    <span className={`grid shrink-0 place-items-center rounded-full font-bold ${size === "sm" ? "h-5 w-5 text-[10px]" : "h-7 w-7 text-[11px]"} ${map[result][1]}`}>{map[result][0]}</span>
+    <span className={`grid shrink-0 place-items-center rounded-full font-bold ${size === "sm" ? "h-5 w-5 text-[length:calc(10px*var(--ts))]" : "h-7 w-7 text-[length:calc(11px*var(--ts))]"} ${map[result][1]}`}>{map[result][0]}</span>
   );
 }
 
@@ -133,7 +133,7 @@ export function Button({
   type?: "button" | "submit";
 }) {
   const cls = `inline-flex items-center justify-center gap-2 rounded-full font-semibold transition active:scale-[0.97] disabled:opacity-50 ${
-    size === "sm" ? "h-8 px-3.5 text-xs" : size === "lg" ? "h-12 px-6 text-[15px]" : "h-10 px-5 text-sm"
+    size === "sm" ? "h-8 px-3.5 text-xs" : size === "lg" ? "h-12 px-6 text-[length:calc(15px*var(--ts))]" : "h-10 px-5 text-sm"
   } ${
     variant === "primary"
       ? "bg-gold text-black hover:brightness-110"

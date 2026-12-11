@@ -91,7 +91,7 @@ function Report({ data }: { data: PlayerData }) {
           </div>
         </Link>
         <div className="kicker mt-8">Scouting report</div>
-        <h1 className="mt-2 font-display text-[40px] leading-[1.02] tracking-tight sm:text-6xl">
+        <h1 className="mt-2 font-display text-[length:calc(40px*var(--ts))] leading-[1.02] tracking-tight sm:text-6xl">
           How to beat <span className="gold-text italic">{p.username}</span>
         </h1>
         <div className="mt-6 flex items-center gap-3 text-sm text-muted">

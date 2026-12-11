@@ -48,7 +48,7 @@ export function RequireMe({ title, body, children }: { title: ReactNode; body: R
   return (
     <div className="mx-auto max-w-xl px-4 pt-12 sm:px-6 sm:pt-20">
       <div className="kicker">First, who are you?</div>
-      <h1 className="mt-2 font-display text-[40px] leading-[1.03] tracking-tight sm:text-5xl">{title}</h1>
+      <h1 className="mt-2 font-display text-[length:calc(40px*var(--ts))] leading-[1.03] tracking-tight sm:text-5xl">{title}</h1>
       <p className="mt-3 text-muted">{body}</p>
       <div className="mt-8">
         <SetMeForm cta="This is me" />

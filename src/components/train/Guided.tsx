@@ -374,7 +374,7 @@ export function Guided({
               <div className={`eyebrow mb-1 flex items-center gap-1.5 ${fb.tone === "bad" ? "text-loss" : fb.tone === "ok" ? "text-gold" : "text-win"}`}>
                 {fb.tone === "bad" ? <X className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />} {fb.title}
               </div>
-              <p className="text-[15px] leading-relaxed">{fb.text}</p>
+              <p className="text-[length:calc(15px*var(--ts))] leading-relaxed">{fb.text}</p>
               {fb.tone === "bad" && <p className="mt-2 text-xs text-muted">Taking it back — try again.</p>}
             </div>
           )}
@@ -384,7 +384,7 @@ export function Guided({
               <div className="eyebrow mb-2">What they might play</div>
               <ul className="space-y-2">
                 {cands.map((c, i) => (
-                  <li key={c.san} className="flex gap-2.5 text-[15px]">
+                  <li key={c.san} className="flex gap-2.5 text-[length:calc(15px*var(--ts))]">
                     <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: CAND_COLORS[i] }} />
                     <span>
                       <span className="font-mono font-semibold">{c.san}</span> <span className="text-muted">— {c.text}</span>
@@ -400,7 +400,7 @@ export function Guided({
               {turn.lastOpp && (
                 <div className={`fade ${turn.lastOpp.mistake ? "rounded-xl bg-loss/10 p-4" : ""}`}>
                   <div className={`eyebrow mb-1 ${turn.lastOpp.mistake ? "text-loss" : ""}`}>{turn.lastOpp.mistake ? `Mistake: they played ${turn.lastOpp.san}?` : `They played ${turn.lastOpp.san}`}</div>
-                  <p className="text-[15px] leading-relaxed">
+                  <p className="text-[length:calc(15px*var(--ts))] leading-relaxed">
                     {cap(turn.lastOpp.text)}.{turn.oppMistake ? ` ${turn.oppMistake}` : ""}
                   </p>
                 </div>
@@ -408,7 +408,7 @@ export function Guided({
               {turn.threat && (
                 <div className="fade flex gap-2.5">
                   <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: turn.threat.real ? THREAT : "var(--faint)" }} />
-                  <p className="text-[15px] leading-relaxed">
+                  <p className="text-[length:calc(15px*var(--ts))] leading-relaxed">
                     {turn.threat.real ? (
                       <>
                         <span className="font-semibold text-loss">Threat: </span>
@@ -432,7 +432,7 @@ export function Guided({
                   <>
                     <div className="mt-2 space-y-2">
                       {turn.hints.slice(0, level).map((h, i) => (
-                        <p key={i} className="fade flex gap-2 text-[15px]">
+                        <p key={i} className="fade flex gap-2 text-[length:calc(15px*var(--ts))]">
                           <Lightbulb className={`mt-0.5 h-4 w-4 shrink-0 ${i === 0 ? "text-gold" : i === 1 ? "text-gold" : "text-[#60a5fa]"}`} />
                           {h.text}
                         </p>

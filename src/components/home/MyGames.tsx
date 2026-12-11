@@ -38,7 +38,7 @@ function List({ me }: { me: Me }) {
       <header className="flex items-end gap-4 pt-8 sm:pt-12">
         <div>
           <div className="kicker">Games</div>
-          <h1 className="mt-2 font-display text-[40px] leading-[1.02] tracking-tight sm:text-6xl">Your games</h1>
+          <h1 className="mt-2 font-display text-[length:calc(40px*var(--ts))] leading-[1.02] tracking-tight sm:text-6xl">Your games</h1>
         </div>
         <Button variant="ghost" size="sm" className="mb-2 ml-auto" onClick={refresh}>
           Refresh

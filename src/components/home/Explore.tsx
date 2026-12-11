@@ -29,7 +29,7 @@ export function Explore() {
     <div className="mx-auto max-w-3xl px-4 sm:px-6">
       <header className="pt-8 sm:pt-14">
         <div className="kicker">Explore</div>
-        <h1 className="mt-2 font-display text-[40px] leading-[1.02] tracking-tight sm:text-6xl">Look anyone up.</h1>
+        <h1 className="mt-2 font-display text-[length:calc(40px*var(--ts))] leading-[1.02] tracking-tight sm:text-6xl">Look anyone up.</h1>
         <p className="mt-2 text-muted">Ratings, openings, habits and a scouting report for any player.</p>
         <div className="mt-6">
           <SearchBox autoFocus />

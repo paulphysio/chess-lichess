@@ -81,7 +81,7 @@ function Loaded({ data }: { data: PlayerData }) {
             </Link>
           </div>
         </div>
-        <h1 className="mt-6 font-display text-[40px] leading-[1.02] tracking-tight sm:text-6xl">
+        <h1 className="mt-6 font-display text-[length:calc(40px*var(--ts))] leading-[1.02] tracking-tight sm:text-6xl">
           The road to <span className="gold-text italic">grandmaster</span>
         </h1>
         <p className="mt-3 max-w-xl text-muted">
@@ -158,7 +158,7 @@ function Loaded({ data }: { data: PlayerData }) {
               <span className="font-display text-3xl leading-none text-gold tnum">{i + 1}</span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[16px] font-semibold">{item.title}</span>
+                  <span className="text-[length:calc(16px*var(--ts))] font-semibold">{item.title}</span>
                   {item.minutes > 0 && <span className="text-xs text-faint">{item.minutes} min/day</span>}
                 </div>
                 <p className="mt-1 text-sm text-muted">{item.why}</p>
@@ -237,14 +237,14 @@ function Ladder({ rating, trend, tc, owner }: { rating: number; trend: number | 
         <div className="absolute left-0 top-6 h-1.5 rounded-full bg-gradient-to-r from-gold/40 to-gold" style={{ width: `${pos(rating)}%` }} />
         {marks.map((m) => (
           <div key={m.r} className="absolute top-0 -translate-x-1/2 text-center" style={{ left: `${pos(m.r)}%` }}>
-            <div className={`text-[10px] tnum ${m.r <= rating ? "text-gold" : "text-faint"} ${m.show ? "" : "invisible"}`}>{m.r}</div>
+            <div className={`text-[length:calc(10px*var(--ts))] tnum ${m.r <= rating ? "text-gold" : "text-faint"} ${m.show ? "" : "invisible"}`}>{m.r}</div>
             <div className={`mx-auto mt-1 h-3.5 w-px ${m.r <= rating ? "bg-gold" : "bg-line-strong"}`} />
           </div>
         ))}
         <div className="absolute top-[18px] -translate-x-1/2" style={{ left: `${pos(rating)}%` }}>
           <div className="h-4 w-4 rounded-full border-[3px] border-bg bg-gold shadow-[0_0_20px_rgb(232_180_79/0.7)]" />
         </div>
-        <div className="absolute top-10 -translate-x-1/2 text-[10px] text-gold" style={{ left: `${pos(2500)}%` }}>GM</div>
+        <div className="absolute top-10 -translate-x-1/2 text-[length:calc(10px*var(--ts))] text-gold" style={{ left: `${pos(2500)}%` }}>GM</div>
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-3">
@@ -384,7 +384,7 @@ function Benchmarks({ rating, report }: { rating: number; report: NonNullable<Re
                 <div className="text-lg font-semibold tnum" style={{ color: CLS_META[c].color }}>
                   {report.perGame[c].toFixed(c === "brilliant" || c === "great" ? 2 : 1)}
                 </div>
-                <div className="text-[11px] text-muted">{CLS_META[c].label}</div>
+                <div className="text-[length:calc(11px*var(--ts))] text-muted">{CLS_META[c].label}</div>
               </div>
             </div>
           ))}
@@ -484,7 +484,7 @@ function Habits({ habits }: { habits: NonNullable<ReturnType<typeof styleReport>
         <div key={h.key}>
           <button onClick={() => setOpen(open === h.key ? null : h.key)} className="flex w-full items-center gap-3 py-4 text-left">
             <span
-              className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
+              className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[length:calc(11px*var(--ts))] font-bold ${
                 h.status === "good" ? "bg-win/15 text-win" : h.status === "ok" ? "bg-gold/15 text-gold" : "bg-loss/15 text-loss"
               }`}
             >

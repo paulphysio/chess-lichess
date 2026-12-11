@@ -158,7 +158,7 @@ export function RatingChart({ series, note }: { series: RatingSeries[]; note?: s
             {yTicks.map((t) => (
               <g key={t}>
                 <line x1={PAD.l} x2={w - PAD.r} y1={sy(t)} y2={sy(t)} stroke="var(--line)" />
-                <text x={PAD.l - 10} y={sy(t)} dy="0.32em" textAnchor="end" className="fill-faint text-[11px] tnum">
+                <text x={PAD.l - 10} y={sy(t)} dy="0.32em" textAnchor="end" className="fill-faint text-[length:calc(11px*var(--ts))] tnum">
                   {Math.round(t)}
                 </text>
               </g>
@@ -169,7 +169,7 @@ export function RatingChart({ series, note }: { series: RatingSeries[]; note?: s
                 x={sx(t)}
                 y={H - 6}
                 textAnchor={i === 0 ? "start" : i === xTicks.length - 1 ? "end" : "middle"}
-                className="fill-faint text-[11px]"
+                className="fill-faint text-[length:calc(11px*var(--ts))]"
               >
                 {fmtDate(t, spanDays > 400 ? { month: "short", year: "numeric" } : { month: "short", day: "numeric" })}
               </text>
@@ -185,7 +185,7 @@ export function RatingChart({ series, note }: { series: RatingSeries[]; note?: s
                   <path d={d} fill="none" stroke={TIME_CLASS_COLOR[s.key]} strokeWidth={2} strokeLinejoin="round" />
                   <g transform={`translate(${sx(peak.t)},${sy(peak.rating)})`}>
                     <circle r={4} fill="var(--bg)" stroke={TIME_CLASS_COLOR[s.key]} strokeWidth={2} />
-                    <text y={-10} textAnchor="middle" className="fill-muted text-[10px] tnum">
+                    <text y={-10} textAnchor="middle" className="fill-muted text-[length:calc(10px*var(--ts))] tnum">
                       peak {peak.rating}
                     </text>
                   </g>

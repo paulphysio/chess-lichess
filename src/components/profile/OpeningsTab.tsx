@@ -134,7 +134,7 @@ function Explorer({ games, color, platform, username }: { games: Game[]; color: 
             </div>
           ) : (
             <>
-              <div className="mb-1 grid grid-cols-[64px_1fr_44px_48px] gap-3 text-[11px] text-faint">
+              <div className="mb-1 grid grid-cols-[64px_1fr_44px_48px] gap-3 text-[length:calc(11px*var(--ts))] text-faint">
                 <span>{myTurn ? "You play" : "They play"}</span>
                 <span>Results</span>
                 <span className="text-right">Games</span>
@@ -145,10 +145,10 @@ function Explorer({ games, color, platform, username }: { games: Game[]; color: 
                   const s = score(c.rec);
                   return (
                     <button key={c.san} onClick={() => setPath([...path, c.san])} className="grid w-full grid-cols-[64px_1fr_44px_48px] items-center gap-3 py-3 text-left">
-                      <span className="font-mono text-[15px] font-semibold">{c.san}</span>
+                      <span className="font-mono text-[length:calc(15px*var(--ts))] font-semibold">{c.san}</span>
                       <div>
                         <ResultBar rec={c.rec} height={6} />
-                        <div className="mt-1 text-[10px] text-faint tnum">{fmtPct(c.rec.n / total)} of games</div>
+                        <div className="mt-1 text-[length:calc(10px*var(--ts))] text-faint tnum">{fmtPct(c.rec.n / total)} of games</div>
                       </div>
                       <span className="text-right text-sm text-muted tnum">{c.rec.n}</span>
                       <span className="text-right text-sm font-semibold tnum" style={{ color: c.rec.n >= 3 ? scoreColor(s) : "var(--muted)" }}>
@@ -222,7 +222,7 @@ function OpeningRow({ o, open, onToggle, platform, username }: { o: OpeningStat;
     <div>
       <button onClick={onToggle} className="grid w-full grid-cols-[1fr_auto_auto] items-center gap-4 py-3.5 text-left sm:grid-cols-[1fr_160px_56px_56px_16px]">
         <div className="min-w-0">
-          <div className="truncate text-[15px] font-medium">{o.family}</div>
+          <div className="truncate text-[length:calc(15px*var(--ts))] font-medium">{o.family}</div>
           <div className="text-xs text-muted tnum">
             {o.n} games {o.avgOpp ? `· avg opp ${o.avgOpp}` : ""}
           </div>

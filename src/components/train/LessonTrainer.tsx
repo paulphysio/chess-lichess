@@ -56,7 +56,7 @@ export function LessonTrainer({ kind }: { kind: "middlegame" | "endgame" }) {
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">{l.title}</div>
                 <div className="mt-0.5 line-clamp-2 text-xs text-muted">{l.tagline}</div>
-                <div className="mt-1 text-[11px] text-faint">
+                <div className="mt-1 text-[length:calc(11px*var(--ts))] text-faint">
                   You play {l.side} · {GOAL_TEXT[l.goal](l.length).toLowerCase()}
                   {p?.done ? ` · best ${p.best}%` : ""}
                 </div>
@@ -117,11 +117,11 @@ function LessonView({ lesson, onBack, onNext, onResult }: { lesson: Lesson; onBa
         mistakeRate={lesson.kind === "endgame" ? 0 : 0.18}
         mode={mode}
         onDone={(r) => onResult(r.success, r.moves ? Math.round((r.firstTry / r.moves) * 100) : 0)}
-        intro={<p className="mb-5 text-[15px] leading-relaxed">{lesson.brief}</p>}
+        intro={<p className="mb-5 text-[length:calc(15px*var(--ts))] leading-relaxed">{lesson.brief}</p>}
         header={
           <div>
             <div className="eyebrow mb-2">The position</div>
-            <p className="text-[15px] leading-relaxed text-muted">{lesson.brief}</p>
+            <p className="text-[length:calc(15px*var(--ts))] leading-relaxed text-muted">{lesson.brief}</p>
             <button onClick={() => setPlanOpen((o) => !o)} className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-gold">
               The plan <ChevronDown className={`h-4 w-4 transition ${planOpen ? "rotate-180" : ""}`} />
             </button>
@@ -161,7 +161,7 @@ function LessonView({ lesson, onBack, onNext, onResult }: { lesson: Lesson; onBa
                 "Not this time."
               )}
             </div>
-            <p className="mt-2 text-[15px]">{r.reason}</p>
+            <p className="mt-2 text-[length:calc(15px*var(--ts))]">{r.reason}</p>
             {r.moves > 0 && (
               <p className="mt-1 text-sm text-muted tnum">
                 {r.firstTry}/{r.moves} moves found on the first try.
@@ -169,7 +169,7 @@ function LessonView({ lesson, onBack, onNext, onResult }: { lesson: Lesson; onBa
             )}
             <div className="mt-5 rounded-xl bg-surface p-4">
               <div className="eyebrow mb-1 text-gold">Remember</div>
-              <p className="text-[15px] leading-relaxed">{lesson.lesson}</p>
+              <p className="text-[length:calc(15px*var(--ts))] leading-relaxed">{lesson.lesson}</p>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
               {onNext && r.success ? (

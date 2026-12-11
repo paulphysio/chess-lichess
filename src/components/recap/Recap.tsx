@@ -280,14 +280,14 @@ function Story({ data }: { data: PlayerData }) {
             {s.node}
           </div>
         </div>
-        <div className="pb-[max(16px,env(safe-area-inset-bottom))] text-center text-[11px] text-white/40">Tap to continue</div>
+        <div className="pb-[max(16px,env(safe-area-inset-bottom))] text-center text-[length:calc(11px*var(--ts))] text-white/40">Tap to continue</div>
       </div>
     </Frame>
   );
 }
 
-const Huge = ({ children }: { children: ReactNode }) => <div className="my-3 font-display text-[112px] leading-none tracking-tight tnum">{children}</div>;
-const Big = ({ children }: { children: ReactNode }) => <div className="my-4 font-display text-[52px] leading-[1.02] tracking-tight">{children}</div>;
+const Huge = ({ children }: { children: ReactNode }) => <div className="my-3 font-display text-[length:calc(112px*var(--ts))] leading-none tracking-tight tnum">{children}</div>;
+const Big = ({ children }: { children: ReactNode }) => <div className="my-4 font-display text-[length:calc(52px*var(--ts))] leading-[1.02] tracking-tight">{children}</div>;
 const Small = ({ children }: { children: ReactNode }) => <div className="text-lg text-white/70">{children}</div>;
 const Num = ({ v, l, c }: { v: number; l: string; c: string }) => (
   <div>

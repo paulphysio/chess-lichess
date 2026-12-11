@@ -23,14 +23,14 @@ export function ClockCurve({ me, opp, height = 180 }: { me: (number | null)[]; o
           {[0, 25, 50, 75, 100].map((t) => (
             <g key={t}>
               <line x1={PAD.l} x2={w - PAD.r} y1={sy(t)} y2={sy(t)} stroke="var(--line)" />
-              <text x={PAD.l - 6} y={sy(t)} dy="0.32em" textAnchor="end" className="fill-faint text-[10px] tnum">
+              <text x={PAD.l - 6} y={sy(t)} dy="0.32em" textAnchor="end" className="fill-faint text-[length:calc(10px*var(--ts))] tnum">
                 {t}%
               </text>
             </g>
           ))}
           <rect x={PAD.l} y={sy(10)} width={w - PAD.l - PAD.r} height={sy(0) - sy(10)} fill="rgb(248 113 113 / 0.08)" />
           {[10, 20, 30, 40, 50, 60].filter((m) => m <= last).map((m) => (
-            <text key={m} x={sx(m)} y={height - 6} textAnchor="middle" className="fill-faint text-[10px]">
+            <text key={m} x={sx(m)} y={height - 6} textAnchor="middle" className="fill-faint text-[length:calc(10px*var(--ts))]">
               {m}
             </text>
           ))}
@@ -38,7 +38,7 @@ export function ClockCurve({ me, opp, height = 180 }: { me: (number | null)[]; o
           <path d={path(me)} fill="none" stroke="var(--gold)" strokeWidth={2.2} />
         </svg>
       )}
-      <div className="mt-2 flex gap-4 text-[11px] text-muted">
+      <div className="mt-2 flex gap-4 text-[length:calc(11px*var(--ts))] text-muted">
         <span className="flex items-center gap-1.5">
           <span className="h-0.5 w-4 bg-gold" /> You
         </span>

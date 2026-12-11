@@ -71,14 +71,14 @@ export function OpeningTrainer({ me }: { me: Me }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{op.name}</span>
-                      {mine.has(op.id) && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-semibold text-gold">You play this</span>}
+                      {mine.has(op.id) && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[length:calc(10px*var(--ts))] font-semibold text-gold">You play this</span>}
                     </div>
                     <div className="mt-0.5 line-clamp-2 text-xs text-muted">{op.tagline}</div>
                     <div className="mt-2 flex items-center gap-2">
                       <div className="w-24">
                         <Meter value={d} max={total} height={4} color={d >= total ? "var(--win)" : "var(--gold)"} />
                       </div>
-                      <span className="text-[11px] text-faint tnum">
+                      <span className="text-[length:calc(11px*var(--ts))] text-faint tnum">
                         {d}/{total} lines
                       </span>
                     </div>
@@ -351,14 +351,14 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
                 {e.who === "them" ? (
                   <div className={e.node.mistake ? "rounded-xl bg-loss/10 p-4" : ""}>
                     <div className={`eyebrow mb-1 ${e.node.mistake ? "text-loss" : ""}`}>{e.node.mistake ? `Mistake: they played ${e.node.san}?` : `They played ${e.node.san}`}</div>
-                    <p className="text-[15px] leading-relaxed">{e.node.why}</p>
+                    <p className="text-[length:calc(15px*var(--ts))] leading-relaxed">{e.node.why}</p>
                   </div>
                 ) : (
                   <div>
                     <div className="eyebrow mb-1 flex items-center gap-1.5 text-win">
                       <Check className="h-3.5 w-3.5" /> {e.node.san}
                     </div>
-                    <p className="text-[15px] leading-relaxed text-muted">{e.node.why}</p>
+                    <p className="text-[length:calc(15px*var(--ts))] leading-relaxed text-muted">{e.node.why}</p>
                   </div>
                 )}
               </div>
@@ -370,7 +370,7 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
               <div className="eyebrow mb-2">What they might play</div>
               <ul className="space-y-2">
                 {previews.map((p, i) => (
-                  <li key={p.node.san} className="flex gap-2.5 text-[15px]">
+                  <li key={p.node.san} className="flex gap-2.5 text-[length:calc(15px*var(--ts))]">
                     <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: PREVIEW[i] }} />
                     <span>
                       <span className="font-mono font-semibold">{p.node.san}</span>{" "}
@@ -384,7 +384,7 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
           {userTurn && curThreat && (
             <div className="fade mt-5 flex gap-2.5">
               <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: curThreat.real ? RED : "var(--faint)" }} />
-              <p className="text-[15px] leading-relaxed">
+              <p className="text-[length:calc(15px*var(--ts))] leading-relaxed">
                 {curThreat.real ? (
                   <>
                     <span className="font-semibold text-loss">Threat: </span>
@@ -405,7 +405,7 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
             <div className="mt-5 border-t border-line pt-5">
               <div className="font-display text-2xl tracking-tight">Your move</div>
               {(mode === "learn" || showHint) && (
-                <p className="fade mt-2 flex gap-2 text-[15px]">
+                <p className="fade mt-2 flex gap-2 text-[length:calc(15px*var(--ts))]">
                   <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
                   {expected.idea}
                 </p>

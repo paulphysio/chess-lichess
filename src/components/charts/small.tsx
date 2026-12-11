@@ -31,7 +31,7 @@ export function ResultBar({ rec, height = 8, showLabels = false }: { rec: Record
         )}
       </div>
       {showLabels && rec.n > 0 && (
-        <div className="mt-1.5 flex justify-between text-[11px] tnum">
+        <div className="mt-1.5 flex justify-between text-[length:calc(11px*var(--ts))] tnum">
           <span className="text-win">{fmtPct(rec.win / rec.n)} W</span>
           <span className="text-draw">{fmtPct(rec.draw / rec.n)} D</span>
           <span className="text-loss">{fmtPct(rec.loss / rec.n)} L</span>
@@ -79,7 +79,7 @@ export function Donut({ rec, size = 168, label }: { rec: Record3; size?: number;
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
           <div className="font-semibold tnum" style={{ fontSize: size * 0.18 }}>{fmtPct(score(rec))}</div>
-          {size >= 120 && <div className="text-[11px] text-muted">{label ?? "score"}</div>}
+          {size >= 120 && <div className="text-[length:calc(11px*var(--ts))] text-muted">{label ?? "score"}</div>}
         </div>
       </div>
     </div>
@@ -97,7 +97,7 @@ export function ScoreBars({ buckets, xLabel }: { buckets: Bucket[]; xLabel?: str
           const h = b.n ? Math.max(6, (b.n / max) * 100) : 0;
           return (
             <div key={b.label} className="group relative flex h-full flex-1 flex-col justify-end">
-              <div className="mb-1 text-center text-[11px] font-medium tnum" style={{ color: b.n ? scoreColor(s) : "var(--faint)" }}>
+              <div className="mb-1 text-center text-[length:calc(11px*var(--ts))] font-medium tnum" style={{ color: b.n ? scoreColor(s) : "var(--faint)" }}>
                 {b.n ? fmtPct(s) : "—"}
               </div>
               <div
@@ -111,7 +111,7 @@ export function ScoreBars({ buckets, xLabel }: { buckets: Bucket[]; xLabel?: str
                   <div style={{ height: `${b.n ? (b.loss / b.n) * 100 : 0}%`, background: "var(--loss)", opacity: 0.75 }} />
                 </div>
               </div>
-              <div className="pointer-events-none absolute -top-8 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-line-strong bg-surface-2 px-2 py-1 text-[11px] group-hover:block">
+              <div className="pointer-events-none absolute -top-8 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-line-strong bg-surface-2 px-2 py-1 text-[length:calc(11px*var(--ts))] group-hover:block">
                 {b.n} games · {b.win}W {b.draw}D {b.loss}L
               </div>
             </div>
@@ -120,12 +120,12 @@ export function ScoreBars({ buckets, xLabel }: { buckets: Bucket[]; xLabel?: str
       </div>
       <div className="mt-2 flex gap-2">
         {buckets.map((b) => (
-          <div key={b.label} className="flex-1 text-center text-[10px] leading-tight text-faint">
+          <div key={b.label} className="flex-1 text-center text-[length:calc(10px*var(--ts))] leading-tight text-faint">
             {b.label}
           </div>
         ))}
       </div>
-      {xLabel && <div className="mt-2 text-center text-[11px] text-faint">{xLabel}</div>}
+      {xLabel && <div className="mt-2 text-center text-[length:calc(11px*var(--ts))] text-faint">{xLabel}</div>}
     </div>
   );
 }
@@ -170,7 +170,7 @@ export function ActivityCalendar({ days, weeks = 53 }: { days: Map<string, DayCe
     <div className="relative">
       <div className="scroll-thin overflow-x-auto pb-1">
         <div className="flex gap-[3px]" style={{ minWidth: weeks * 13 }}>
-          <div className="mr-1 flex flex-col justify-around pt-[18px] text-[9px] text-faint">
+          <div className="mr-1 flex flex-col justify-around pt-[18px] text-[length:calc(9px*var(--ts))] text-faint">
             {["Mon", "", "Wed", "", "Fri", "", "Sun"].map((d, i) => (
               <div key={i} className="h-3 leading-3">
                 {d}
@@ -182,7 +182,7 @@ export function ActivityCalendar({ days, weeks = 53 }: { days: Map<string, DayCe
             const showMonth = first.getDate() <= 7;
             return (
               <div key={ci} className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                <div className="h-[15px] text-[9px] text-faint whitespace-nowrap">
+                <div className="h-[15px] text-[length:calc(9px*var(--ts))] text-faint whitespace-nowrap">
                   {showMonth ? first.toLocaleDateString("en-US", { month: "short" }) : ""}
                 </div>
                 {col.map((c) => {
@@ -208,7 +208,7 @@ export function ActivityCalendar({ days, weeks = 53 }: { days: Map<string, DayCe
       </div>
       {hover && (
         <div
-          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-line-strong bg-surface-2 px-2.5 py-1.5 text-[11px] shadow-xl"
+          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-line-strong bg-surface-2 px-2.5 py-1.5 text-[length:calc(11px*var(--ts))] shadow-xl"
           style={{ left: hover.x + 6, top: hover.y - 6 }}
         >
           <div className="font-medium">{fmtDate(new Date(hover.date + "T12:00:00").getTime(), { weekday: "short", month: "short", day: "numeric" })}</div>
@@ -222,7 +222,7 @@ export function ActivityCalendar({ days, weeks = 53 }: { days: Map<string, DayCe
           )}
         </div>
       )}
-      <div className="mt-3 flex items-center gap-4 text-[11px] text-muted">
+      <div className="mt-3 flex items-center gap-4 text-[length:calc(11px*var(--ts))] text-muted">
         <span className="tnum">
           {total} games on {active} days
         </span>
@@ -291,14 +291,14 @@ export function WeekHourHeatmap({ heat }: { heat: Record3[][] }) {
             ))}
             <div />
             {Array.from({ length: 24 }, (_, i) => (
-              <div key={i} className="text-center text-[9px] text-faint">
+              <div key={i} className="text-center text-[length:calc(9px*var(--ts))] text-faint">
                 {i % 3 === 0 ? i : ""}
               </div>
             ))}
           </div>
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-faint">Times shown in your local timezone.</p>
+      <p className="mt-2 text-[length:calc(11px*var(--ts))] text-faint">Times shown in your local timezone.</p>
     </div>
   );
 }
@@ -306,7 +306,7 @@ export function WeekHourHeatmap({ heat }: { heat: Record3[][] }) {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <>
-      <div className="flex items-center text-[10px] text-faint">{label}</div>
+      <div className="flex items-center text-[length:calc(10px*var(--ts))] text-faint">{label}</div>
       {children}
     </>
   );

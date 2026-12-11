@@ -30,7 +30,7 @@ export function HeroBoard() {
       <div className="absolute -left-4 top-10 hidden rounded-2xl border border-line-strong bg-surface-2/90 px-4 py-3 shadow-xl backdrop-blur sm:block" style={{ animation: "float 6s ease-in-out infinite" }}>
         <div className="eyebrow">Now playing</div>
         <div className="mt-1 font-display text-lg italic">The Opera Game</div>
-        <div className="text-[11px] text-muted">Morphy · Paris, 1858</div>
+        <div className="text-[length:calc(11px*var(--ts))] text-muted">Morphy · Paris, 1858</div>
       </div>
 
       <div className="absolute -right-4 bottom-16 hidden rounded-2xl border border-line-strong bg-surface-2/90 px-4 py-3 shadow-xl backdrop-blur sm:block" style={{ animation: "float 7s ease-in-out -2s infinite" }}>
