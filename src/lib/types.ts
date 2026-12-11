@@ -73,6 +73,11 @@ export interface Game {
   accuracy?: number;
   opponentAccuracy?: number;
   initialFen?: string;
+  /** Seconds left on the mover's clock after each ply (both sides interleaved). */
+  clocks?: number[];
+  /** Base time and increment in seconds (live games only). */
+  base?: number;
+  inc?: number;
 }
 
 export interface PlayerData {

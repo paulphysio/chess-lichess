@@ -1,0 +1,295 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo } from "react";
+import type { Me } from "@/lib/storage";
+import { setMe, useMe, usePuzzles, useWatchlist } from "@/lib/storage";
+import { useHydrated } from "@/lib/useHydrated";
+import { usePlayer } from "@/lib/usePlayer";
+import { cachedReview } from "@/lib/coach";
+import { TIME_CLASS_COLOR, TIME_CLASS_LABEL, PLATFORM_LABEL, timeAgo, signed } from "@/lib/format";
+import type { Game, TimeClass } from "@/lib/types";
+import { HeroBoard } from "../board/HeroBoard";
+import { SetMeForm } from "../me/SetMe";
+import { Avatar } from "../Avatar";
+import { GameRow, gameHref } from "../GameRow";
+import { Button, ResultDot, Section, TitleBadge } from "../ui";
+import { ArrowRight, Brain, Cap, ChevronRight, Eye, Gift, Target, Zap } from "../icons";
+import { PlatformIcon } from "../PlatformIcon";
+import { Board } from "../board/Board";
+import { buildPlies } from "@/lib/replay";
+
+export function Home() {
+  const me = useMe();
+  const hydrated = useHydrated();
+  if (!hydrated) return <div className="min-h-[70vh]" />;
+  return me ? <Hub me={me} /> : <Welcome />;
+}
+
+/* ---------------- First visit ---------------- */
+
+const FEATURES = [
+  { icon: Zap, title: "Review every game", body: "Stockfish runs in your browser: accuracy, brilliant moves, blunders and the move you should have played." },
+  { icon: Target, title: "Puzzles from your own mistakes", body: "Every blunder becomes a puzzle, brought back with spaced repetition until the pattern sticks." },
+  { icon: Cap, title: "A coach that reads your games", body: "Your weakest phase, the mistakes you repeat, positional habits, and a plan to climb toward master." },
+  { icon: Brain, title: "Tilt & clock detectors", body: "Find out when to stop playing and where your time goes." },
+  { icon: Eye, title: "Scout any opponent", body: "Their openings, their weak lines, how they react to pressure — before you play them." },
+  { icon: Gift, title: "Your chess, wrapped", body: "A story of your year: best wins, nemesis, signature opening. Built to share." },
+];
+
+function Welcome() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="grid items-center gap-10 pt-10 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pt-24">
+        <div className="rise">
+          <div className="kicker">Chess.com · Lichess</div>
+          <h1 className="mt-3 font-display text-[46px] leading-[0.98] tracking-tight sm:text-7xl">
+            Play a game.
+            <br />
+            <span className="gold-text italic">Learn why</span> you won or lost.
+          </h1>
+          <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-muted">
+            Save your username once. After every game, come back for a full engine review, your brilliant moves, and a coach that turns your mistakes into a training plan.
+          </p>
+          <div className="mt-8 max-w-lg">
+            <SetMeForm cta="This is me" />
+            <p className="mt-3 text-xs text-faint">
+              Saved on this device. No sign-up. Just browsing?{" "}
+              <Link href="/search" className="text-muted underline underline-offset-2">
+                Look someone up
+              </Link>
+              .
+            </p>
+          </div>
+        </div>
+        <div className="mx-auto w-full max-w-[420px] lg:max-w-none">
+          <HeroBoard />
+        </div>
+      </div>
+
+      <div className="mt-20 grid gap-x-12 gap-y-0 border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+        {FEATURES.map((f, i) => (
+          <div key={f.title} className="rise flex gap-4 border-b border-line py-6" style={{ animationDelay: `${i * 60}ms` }}>
+            <f.icon className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+            <div>
+              <div className="font-semibold">{f.title}</div>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{f.body}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="py-16 text-center">
+        <div className="text-sm text-muted">Try it on a famous player</div>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {[
+            ["chesscom", "Hikaru"],
+            ["chesscom", "MagnusCarlsen"],
+            ["lichess", "DrNykterstein"],
+            ["chesscom", "GothamChess"],
+          ].map(([p, u]) => (
+            <Link key={u} href={`/${p}/${u}`} className="flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm transition hover:bg-surface-2">
+              <PlatformIcon platform={p as Me["platform"]} className="h-3.5 w-3.5" />
+              {u}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Personal hub ---------------- */
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 5 ? "Late night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
+function Hub({ me }: { me: Me }) {
+  const { state, refresh } = usePlayer(me.platform, me.username, { lite: true });
+  const owner = `${me.platform}:${me.username.toLowerCase()}`;
+  const puzzles = usePuzzles(owner);
+  const due = puzzles.filter((p) => p.due <= Date.now()).length;
+  const data = state.status === "ready" ? state.data : null;
+  const last = data?.games[0];
+  const lastReview = last ? cachedReview(me.platform, last) : null;
+  const base = `/${me.platform}/${encodeURIComponent(me.username)}`;
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 sm:px-6">
+      <header className="flex items-center gap-4 pt-8 sm:pt-12">
+        {data ? <Avatar src={data.profile.avatar} name={me.username} size={52} /> : <div className="shimmer h-[52px] w-[52px] rounded-full" />}
+        <div className="min-w-0 flex-1">
+          <div className="text-sm text-muted">{greeting()},</div>
+          <Link href={base} className="flex items-center gap-2 truncate font-display text-[32px] leading-tight tracking-tight">
+            {data?.profile.title && <TitleBadge title={data.profile.title} />}
+            {data?.profile.username ?? me.username}
+          </Link>
+        </div>
+        <button onClick={refresh} className="shrink-0 rounded-full bg-surface px-3 py-1.5 text-xs text-muted">
+          Refresh
+        </button>
+      </header>
+
+      {data && (
+        <div className="no-scrollbar -mx-4 mt-6 flex divide-x divide-line overflow-x-auto px-4">
+          {data.ratings
+            .filter((r) => r.current && ["bullet", "blitz", "rapid", "daily", "classical"].includes(r.key))
+            .map((r) => (
+              <Link key={r.key} href={base} className="shrink-0 px-5 first:pl-0">
+                <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted">
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: TIME_CLASS_COLOR[r.key as TimeClass] }} />
+                  {TIME_CLASS_LABEL[r.key as TimeClass]}
+                </div>
+                <div className="mt-0.5 text-2xl font-semibold tnum">{r.current}</div>
+              </Link>
+            ))}
+        </div>
+      )}
+
+      {/* Last game */}
+      <section className="mt-8 border-t border-line pt-8">
+        <div className="kicker">Your last game</div>
+        {state.status === "loading" && <div className="shimmer mt-4 h-48 rounded-xl" />}
+        {state.status === "error" && (
+          <div className="mt-4 text-sm text-muted">
+            {state.error}{" "}
+            <button className="underline" onClick={() => setMe(null)}>
+              Change account
+            </button>
+          </div>
+        )}
+        {data && !last && <p className="mt-4 text-sm text-muted">No recent games found. Play one and come back!</p>}
+        {data && last && <LastGame me={me} game={last} reviewed={!!lastReview} acc={lastReview ? (last.color === "white" ? lastReview.white.acc : lastReview.black.acc) : undefined} />}
+      </section>
+
+      {/* Quick actions */}
+      <section className="mt-10 grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <Action href="/train" icon={<Target />} title="Train" sub={due ? `${due} puzzle${due > 1 ? "s" : ""} due` : puzzles.length ? "All caught up" : "From your mistakes"} hot={due > 0} />
+        <Action href="/coach" icon={<Cap />} title="Coach" sub="Your plan to improve" />
+        <Action href={`${base}/recap`} icon={<Gift />} title="Recap" sub="Your chess, wrapped" />
+      </section>
+
+      {data && data.games.length > 1 && (
+        <Section kicker="Recent" title="Games" right={<Button href="/games" variant="quiet" size="sm">See all <ChevronRight className="h-3.5 w-3.5" /></Button>}>
+          <div className="divide-y divide-line">
+            {data.games.slice(1, 8).map((g) => (
+              <GameRow key={g.id} g={g} platform={me.platform} username={me.username} compact />
+            ))}
+          </div>
+        </Section>
+      )}
+
+      <Watchlist />
+
+      <div className="py-10 text-center text-xs text-faint">
+        Signed in as {me.username} on {PLATFORM_LABEL[me.platform]} ·{" "}
+        <button className="underline underline-offset-2" onClick={() => setMe(null)}>
+          switch account
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Action({ href, icon, title, sub, hot }: { href: string; icon: React.ReactNode; title: string; sub: string; hot?: boolean }) {
+  return (
+    <Link href={href} className="group flex items-center gap-4 py-4 transition sm:px-5 sm:first:pl-0">
+      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full [&>svg]:h-5 [&>svg]:w-5 ${hot ? "bg-gold text-black" : "bg-surface text-gold"}`}>{icon}</span>
+      <div className="min-w-0 flex-1">
+        <div className="font-semibold">{title}</div>
+        <div className={`truncate text-xs ${hot ? "text-gold" : "text-muted"}`}>{sub}</div>
+      </div>
+      <ChevronRight className="h-4 w-4 text-faint transition group-hover:translate-x-0.5" />
+    </Link>
+  );
+}
+
+function LastGame({ me, game, reviewed, acc }: { me: Me; game: Game; reviewed: boolean; acc?: number }) {
+  const final = useMemo(() => {
+    try {
+      const { start, plies } = buildPlies(game.moves, game.initialFen);
+      const l = plies[plies.length - 1];
+      return { fen: l?.fen ?? start, last: l ? { from: l.from, to: l.to } : undefined };
+    } catch {
+      return null;
+    }
+  }, [game]);
+  const verb = game.result === "win" ? "You beat" : game.result === "loss" ? "You lost to" : "You drew with";
+  return (
+    <div className="mt-5 grid gap-6 sm:grid-cols-[220px_1fr] sm:items-center">
+      {final && (
+        <Link href={gameHref(me.platform, me.username, game)} className="mx-auto block w-full max-w-[260px] sm:max-w-none">
+          <Board fen={final.fen} orientation={game.color} lastMove={final.last} id="last-game" />
+        </Link>
+      )}
+      <div>
+        <div className="flex items-center gap-2">
+          <ResultDot result={game.result} />
+          <span className="text-sm text-muted">{timeAgo(game.endTime)}</span>
+          {game.ratingDiff != null && (
+            <span className={`text-sm font-semibold tnum ${game.ratingDiff > 0 ? "text-win" : game.ratingDiff < 0 ? "text-loss" : "text-muted"}`}>{signed(game.ratingDiff)}</span>
+          )}
+        </div>
+        <div className="mt-2 font-display text-[28px] leading-tight tracking-tight">
+          {verb} <span className="italic">{game.opponent.username}</span>
+          {game.opponent.rating && <span className="ml-2 align-middle font-sans text-base text-muted tnum">{game.opponent.rating}</span>}
+        </div>
+        <div className="mt-1 text-sm text-muted">
+          {game.opening.name} · {Math.ceil(game.moves.length / 2)} moves · {game.termination}
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Button href={gameHref(me.platform, me.username, game)} size="lg">
+            {reviewed ? "Open review" : "Review this game"} <ArrowRight className="h-4 w-4" />
+          </Button>
+          {acc != null && (
+            <span className="text-sm text-muted">
+              Accuracy <span className="font-semibold text-gold tnum">{acc.toFixed(1)}</span>
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Watchlist() {
+  const list = useWatchlist();
+  if (!list.length) return null;
+  return (
+    <Section kicker="Following" title="Watchlist">
+      <div className="divide-y divide-line">
+        {list.slice(0, 12).map((p) => (
+          <WatchRow key={`${p.platform}:${p.username}`} p={p} />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+export function WatchRow({ p }: { p: Me }) {
+  const { state } = usePlayer(p.platform, p.username, { lite: true });
+  const d = state.status === "ready" ? state.data : null;
+  const main = d?.ratings.filter((r) => r.current && ["bullet", "blitz", "rapid"].includes(r.key)).sort((a, b) => (b.games ?? 0) - (a.games ?? 0))[0];
+  const g = d?.games[0];
+  return (
+    <Link href={`/${p.platform}/${encodeURIComponent(p.username)}`} className="flex items-center gap-3 py-3">
+      <Avatar src={d?.profile.avatar} name={p.username} size={36} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5 font-medium">
+          <TitleBadge title={d?.profile.title} />
+          <span className="truncate">{d?.profile.username ?? p.username}</span>
+          <PlatformIcon platform={p.platform} className="h-3 w-3 text-faint" />
+        </div>
+        <div className="truncate text-xs text-muted">{g ? `${g.result === "win" ? "Won" : g.result === "loss" ? "Lost" : "Drew"} vs ${g.opponent.username} · ${timeAgo(g.endTime)}` : state.status === "loading" ? "…" : ""}</div>
+      </div>
+      {main && (
+        <div className="text-right">
+          <div className="font-semibold tnum">{main.current}</div>
+          <div className="text-[11px] text-muted">{TIME_CLASS_LABEL[main.key as TimeClass]}</div>
+        </div>
+      )}
+    </Link>
+  );
+}

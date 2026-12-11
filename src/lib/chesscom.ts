@@ -4,8 +4,14 @@ import { openingFamily, openingFromEcoUrl, pgnHeader, pgnMoves } from "./pgn";
 import type { Game, PlayerData, RatingSeries, RatingSummary, Result, TimeClass } from "./types";
 
 const API = "https://api.chess.com/pub";
-const MAX_GAMES = 500;
-const MAX_MONTHS = 6;
+
+export interface FetchOptions {
+  maxGames: number;
+  maxMonths: number;
+}
+
+export const FULL: FetchOptions = { maxGames: 500, maxMonths: 6 };
+export const LITE: FetchOptions = { maxGames: 40, maxMonths: 2 };
 
 interface CcProfile {
   avatar?: string;
@@ -76,6 +82,14 @@ const TERMINATION: Record<string, string> = {
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
+function pgnClocks(pgn: string): number[] | undefined {
+  const out: number[] = [];
+  const re = /%clk (\d+):(\d+):(\d+(?:\.\d+)?)/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(pgn))) out.push(Math.round((+m[1] * 3600 + +m[2] * 60 + +m[3]) * 10) / 10);
+  return out.length ? out : undefined;
+}
+
 function normalizeGame(g: CcGame, me: string): Game | null {
   if (g.rules !== "chess") return null;
   const isWhite = g.white.username.toLowerCase() === me;
@@ -100,9 +114,11 @@ function normalizeGame(g: CcGame, me: string): Game | null {
   const openingName = openingFromEcoUrl(ecoUrl) ?? "Unknown opening";
   const tc = g.time_class as TimeClass;
   const fen = pgnHeader(pgn, "FEN");
+  const live = !g.time_control.includes("/");
+  const [base, inc] = live ? g.time_control.split("+").map(Number) : [undefined, undefined];
 
   return {
-    id: g.uuid ?? g.url,
+    id: g.uuid ?? g.url.split("/").pop()!,
     url: g.url,
     timeClass: ["bullet", "blitz", "rapid", "daily"].includes(tc) ? tc : "other",
     timeControl: g.time_control,
@@ -119,6 +135,9 @@ function normalizeGame(g: CcGame, me: string): Game | null {
     accuracy: isWhite ? g.accuracies?.white : g.accuracies?.black,
     opponentAccuracy: isWhite ? g.accuracies?.black : g.accuracies?.white,
     initialFen: fen && fen !== START_FEN ? fen : undefined,
+    clocks: live ? pgnClocks(pgn) : undefined,
+    base,
+    inc: inc || 0,
   };
 }
 
@@ -127,22 +146,26 @@ function countryCode(url?: string): string | undefined {
   return code && /^[A-Z]{2}$/.test(code) ? code : undefined;
 }
 
-export async function fetchChessCom(usernameRaw: string): Promise<PlayerData> {
+async function loadArchives(u: string) {
+  return getJson<{ archives: string[] }>(`${API}/player/${u}/games/archives`).catch(() => ({ archives: [] as string[] }));
+}
+
+export async function fetchChessCom(usernameRaw: string, opts: FetchOptions = FULL): Promise<PlayerData> {
   const username = usernameRaw.toLowerCase();
   const u = encodeURIComponent(username);
 
   const [profile, stats, archives] = await Promise.all([
     getJson<CcProfile>(`${API}/player/${u}`),
     getJson<CcStats>(`${API}/player/${u}/stats`),
-    getJson<{ archives: string[] }>(`${API}/player/${u}/games/archives`).catch(() => ({ archives: [] })),
+    opts.maxGames > 0 ? loadArchives(u) : Promise.resolve({ archives: [] as string[] }),
   ]);
   if (!profile?.username) throw new UpstreamError("Player not found", 404);
 
   // Newest archives first, two at a time, until we have enough games.
-  const months = [...archives.archives].reverse().slice(0, MAX_MONTHS);
+  const months = [...archives.archives].reverse().slice(0, opts.maxMonths);
   const raw: CcGame[] = [];
   let monthsUsed = 0;
-  for (let i = 0; i < months.length && raw.length < MAX_GAMES; i += 2) {
+  for (let i = 0; i < months.length && raw.length < opts.maxGames; i += 2) {
     const batch = months.slice(i, i + 2);
     const results = await Promise.all(
       batch.map((m) => getJson<{ games: CcGame[] }>(m).catch(() => ({ games: [] as CcGame[] }))),
@@ -153,7 +176,7 @@ export async function fetchChessCom(usernameRaw: string): Promise<PlayerData> {
 
   const games = raw
     .sort((a, b) => b.end_time - a.end_time)
-    .slice(0, MAX_GAMES)
+    .slice(0, opts.maxGames)
     .map((g) => normalizeGame(g, username))
     .filter((g): g is Game => g !== null);
 
@@ -184,19 +207,14 @@ export async function fetchChessCom(usernameRaw: string): Promise<PlayerData> {
     });
   if (stats.tactics?.highest)
     ratings.push({ key: "puzzle", label: "Puzzles", current: stats.tactics.highest.rating, best: stats.tactics.highest.rating });
-  if (stats.puzzle_rush?.best)
-    ratings.push({ key: "puzzle_rush", label: "Puzzle Rush", current: stats.puzzle_rush.best.score });
+  if (stats.puzzle_rush?.best) ratings.push({ key: "puzzle_rush", label: "Puzzle Rush", current: stats.puzzle_rush.best.score });
 
   // Chess.com has no rating-history endpoint: rebuild it from the games we loaded.
   const byClass = new Map<TimeClass, RatingSeries>();
   for (const g of [...games].reverse()) {
     if (!g.rated || g.rating == null || g.timeClass === "other") continue;
     if (!byClass.has(g.timeClass))
-      byClass.set(g.timeClass, {
-        key: g.timeClass,
-        label: g.timeClass[0].toUpperCase() + g.timeClass.slice(1),
-        points: [],
-      });
+      byClass.set(g.timeClass, { key: g.timeClass, label: g.timeClass[0].toUpperCase() + g.timeClass.slice(1), points: [] });
     byClass.get(g.timeClass)!.points.push({ t: g.endTime, rating: g.rating });
   }
 
@@ -222,7 +240,21 @@ export async function fetchChessCom(usernameRaw: string): Promise<PlayerData> {
     history: [...byClass.values()],
     games,
     fetchedAt: Date.now(),
-    sampleNote:
-      monthsUsed <= 1 ? "this month's games" : `games from the last ${monthsUsed} months (up to ${MAX_GAMES})`,
+    sampleNote: monthsUsed <= 1 ? "this month's games" : `games from the last ${monthsUsed} months (up to ${opts.maxGames})`,
   };
+}
+
+/** Find one game by id in the player's three most recent monthly archives. */
+export async function fetchChessComGame(usernameRaw: string, id: string): Promise<Game> {
+  const username = usernameRaw.toLowerCase();
+  const { archives } = await loadArchives(encodeURIComponent(username));
+  for (const month of [...archives].reverse().slice(0, 3)) {
+    const { games } = await getJson<{ games: CcGame[] }>(month).catch(() => ({ games: [] as CcGame[] }));
+    const hit = games.find((g) => g.uuid === id || g.url.endsWith(`/${id}`));
+    if (hit) {
+      const g = normalizeGame(hit, username);
+      if (g) return g;
+    }
+  }
+  throw new UpstreamError("Game not found in recent archives", 404);
 }

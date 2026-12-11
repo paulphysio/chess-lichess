@@ -54,6 +54,7 @@ interface LiGame {
   clock?: { initial: number; increment: number };
   daysPerTurn?: number;
   initialFen?: string;
+  clocks?: number[];
 }
 
 const SPEED: Record<string, TimeClass> = {
@@ -121,10 +122,13 @@ function normalizeGame(g: LiGame, me: string): Game | null {
     accuracy: mine.analysis?.accuracy,
     opponentAccuracy: theirs.analysis?.accuracy,
     initialFen: g.initialFen,
+    clocks: g.clocks?.map((c) => c / 100),
+    base: g.clock?.initial,
+    inc: g.clock?.increment,
   };
 }
 
-export async function fetchLichess(usernameRaw: string): Promise<PlayerData> {
+export async function fetchLichess(usernameRaw: string, opts: { maxGames: number } = { maxGames: MAX_GAMES }): Promise<PlayerData> {
   const id = usernameRaw.toLowerCase();
   const u = encodeURIComponent(id);
 
@@ -135,13 +139,13 @@ export async function fetchLichess(usernameRaw: string): Promise<PlayerData> {
 
   type Hist = { name: string; points: [number, number, number, number][] }[];
   const getHistory = () => getJson<Hist>(`${API}/user/${u}/rating-history`);
-  const history: Hist = await getHistory().catch(async () => {
+  const history: Hist = opts.maxGames < 50 ? [] : await getHistory().catch(async () => {
     await new Promise((r) => setTimeout(r, 1500));
     return getHistory().catch(() => []);
   });
 
-  const ndjson = await getText(
-    `${API}/games/user/${u}?max=${MAX_GAMES}&opening=true&accuracy=true&moves=true&clocks=false&evals=false&pgnInJson=false&tags=false`,
+  const ndjson = opts.maxGames === 0 ? "" : await getText(
+    `${API}/games/user/${u}?max=${opts.maxGames}&opening=true&accuracy=true&moves=true&clocks=true&evals=false&pgnInJson=false&tags=false`,
     { headers: { Accept: "application/x-ndjson" } },
   ).catch(() => "");
 
@@ -245,4 +249,13 @@ export async function fetchLichess(usernameRaw: string): Promise<PlayerData> {
     fetchedAt: Date.now(),
     sampleNote: `last ${games.length} games`,
   };
+}
+
+export async function fetchLichessGame(usernameRaw: string, id: string): Promise<Game> {
+  const raw = await getJson<LiGame>(
+    `https://lichess.org/game/export/${encodeURIComponent(id)}?moves=true&clocks=true&opening=true&accuracy=true&evals=false`,
+  );
+  const g = normalizeGame(raw, usernameRaw.toLowerCase());
+  if (!g) throw new UpstreamError("This game can't be analysed (variant or unfinished)", 404);
+  return g;
 }

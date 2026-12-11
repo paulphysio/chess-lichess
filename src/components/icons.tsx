@@ -166,3 +166,82 @@ export const Crosshair = (p: P) => (
     <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
   </I>
 );
+export const Home = (p: P) => (
+  <I {...p}>
+    <path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10" />
+  </I>
+);
+export const List = (p: P) => (
+  <I {...p}>
+    <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+  </I>
+);
+export const Cap = (p: P) => (
+  <I {...p}>
+    <path d="m2 9 10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6" />
+  </I>
+);
+export const Compass = (p: P) => (
+  <I {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m15.5 8.5-2 5-5 2 2-5z" />
+  </I>
+);
+export const Star = (p: P) => (
+  <I {...p}>
+    <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
+  </I>
+);
+export const StarFill = (p: P) => (
+  <I {...p}>
+    <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor" />
+  </I>
+);
+export const User = (p: P) => (
+  <I {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21a8 8 0 0 1 16 0" />
+  </I>
+);
+export const UserCheck = (p: P) => (
+  <I {...p}>
+    <circle cx="10" cy="8" r="4" />
+    <path d="M2 21a8 8 0 0 1 13-6.2M16 19l2 2 4-4" />
+  </I>
+);
+export const Eye = (p: P) => (
+  <I {...p}>
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+    <circle cx="12" cy="12" r="3" />
+  </I>
+);
+export const Zap = (p: P) => (
+  <I {...p}>
+    <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+  </I>
+);
+export const Brain = (p: P) => (
+  <I {...p}>
+    <path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2 2 0 0 0-3-2ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1" />
+  </I>
+);
+export const Gift = (p: P) => (
+  <I {...p}>
+    <path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S10 3 7.5 3.5 8 7 12 7ZM12 7s2-4 4.5-3.5S16 7 12 7Z" />
+  </I>
+);
+export const ArrowLeft = (p: P) => (
+  <I {...p}>
+    <path d="M19 12H5M11 18l-6-6 6-6" />
+  </I>
+);
+export const Lightbulb = (p: P) => (
+  <I {...p}>
+    <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z" />
+  </I>
+);
+export const RotateCcw = (p: P) => (
+  <I {...p}>
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
+  </I>
+);
