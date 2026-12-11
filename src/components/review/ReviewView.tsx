@@ -52,7 +52,18 @@ export function ReviewView({ platform, username, id }: { platform: Platform; use
   return <Loaded game={game} platform={platform} username={username} />;
 }
 
-function Loaded({ game, platform, username }: { game: Game; platform: Platform; username: string }) {
+export interface LegendMode {
+  back: string;
+  title: string;
+  subtitle: string;
+}
+
+/** Full review for a game that isn't from Chess.com/Lichess (e.g. a legendary game). */
+export function StaticReview({ game, username, legend }: { game: Game; username: string; legend: LegendMode }) {
+  return <Loaded game={game} platform={"legend" as Platform} username={username} legend={legend} />;
+}
+
+function Loaded({ game, platform, username, legend }: { game: Game; platform: Platform; username: string; legend?: LegendMode }) {
   const me = useMe();
   const viewerIsPlayer = isMeFn(me, platform, username);
   const { start, plies } = useMemo(() => buildPlies(game.moves, game.initialFen), [game]);
@@ -90,8 +101,10 @@ function Loaded({ game, platform, username }: { game: Game; platform: Platform; 
     })
       .then((r) => {
         saveReview(reviewKey(platform, game.id), r);
-        const owner = `${platform}:${username.toLowerCase()}`;
-        addPuzzles(owner, puzzlesFromReview(r, game, platform, owner));
+        if (!legend) {
+          const owner = `${platform}:${username.toLowerCase()}`;
+          addPuzzles(owner, puzzlesFromReview(r, game, platform, owner));
+        }
         setReview(r);
         setProgress(null);
       })
@@ -213,18 +226,24 @@ function Loaded({ game, platform, username }: { game: Game; platform: Platform; 
     <div className="mx-auto max-w-6xl px-0 sm:px-6 sm:pt-6">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-3 sm:px-0">
-        <Link href={`/${platform}/${encodeURIComponent(username)}?tab=games`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface text-muted" aria-label="Back">
+        <Link href={legend?.back ?? `/${platform}/${encodeURIComponent(username)}?tab=games`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface text-muted" aria-label="Back">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold">{game.opening.name}</div>
+          <div className="truncate text-sm font-semibold">{legend?.title ?? game.opening.name}</div>
           <div className="truncate text-xs text-muted">
-            <span className="capitalize">{game.timeClass}</span> · {fmtTimeControl(game.timeControl)} · {fmtDate(game.endTime)}
+            {legend ? (
+              legend.subtitle
+            ) : (
+              <>
+                <span className="capitalize">{game.timeClass}</span> · {fmtTimeControl(game.timeControl)} · {fmtDate(game.endTime)}
+              </>
+            )}
           </div>
         </div>
-        <a href={game.url} target="_blank" rel="noreferrer" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface text-muted" aria-label="Open original">
+        {!legend && <a href={game.url} target="_blank" rel="noreferrer" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface text-muted" aria-label="Open original">
           <External className="h-4 w-4" />
-        </a>
+        </a>}
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,560px)_1fr] lg:gap-10">

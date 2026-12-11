@@ -1,0 +1,86 @@
+{
+  "opera": {
+    "acc": 98.1,
+    "oppAcc": 86.1,
+    "brilliant": 0,
+    "plies": 33
+  },
+  "immortal": {
+    "acc": 84.9,
+    "oppAcc": 74.9,
+    "brilliant": 0,
+    "plies": 45
+  },
+  "evergreen": {
+    "acc": 88.2,
+    "oppAcc": 80,
+    "brilliant": 0,
+    "plies": 47
+  },
+  "steinitz-bardeleben": {
+    "acc": 95.6,
+    "oppAcc": 90,
+    "brilliant": 0,
+    "plies": 49
+  },
+  "lasker-bauer": {
+    "acc": 96.1,
+    "oppAcc": 90.3,
+    "brilliant": 0,
+    "plies": 75
+  },
+  "reti-tartakower": {
+    "acc": 99.6,
+    "oppAcc": 75.6,
+    "brilliant": 0,
+    "plies": 21
+  },
+  "botvinnik-capablanca": {
+    "acc": 97.8,
+    "oppAcc": 94.3,
+    "brilliant": 0,
+    "plies": 81
+  },
+  "tal-smyslov": {
+    "acc": 97.5,
+    "oppAcc": 89.5,
+    "brilliant": 0,
+    "plies": 51
+  },
+  "tal-larsen": {
+    "acc": 96.8,
+    "oppAcc": 91.1,
+    "brilliant": 0,
+    "plies": 73
+  },
+  "byrne-fischer": {
+    "acc": 98.5,
+    "oppAcc": 93.4,
+    "brilliant": 0,
+    "plies": 82
+  },
+  "fischer-spassky-6": {
+    "acc": 98.5,
+    "oppAcc": 93.9,
+    "brilliant": 0,
+    "plies": 81
+  },
+  "kasparov-topalov": {
+    "acc": 96.3,
+    "oppAcc": 97.6,
+    "brilliant": 0,
+    "plies": 87
+  },
+  "karpov-kasparov-16": {
+    "acc": 98,
+    "oppAcc": 94.4,
+    "brilliant": 0,
+    "plies": 80
+  },
+  "carlsen-ernst": {
+    "acc": 99,
+    "oppAcc": 96.3,
+    "brilliant": 0,
+    "plies": 57
+  }
+}

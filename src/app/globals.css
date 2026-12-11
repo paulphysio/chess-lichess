@@ -35,6 +35,9 @@
 @media (max-width: 639px) {
   :root {
     --ts: 0.5;
+    /* tighter rhythm to match the smaller type */
+    --spacing: 0.2rem;
+    --nav-h: 56px;
   }
 }
 

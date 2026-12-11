@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoMark } from "../Logo";
 import { SearchBox } from "../SearchBox";
-import { Cap, Compass, Home, List, Search, Target } from "../icons";
+import { Cap, Home, List, Search, Target, Trophy } from "../icons";
 import { useMe } from "@/lib/storage";
 
 const TABS = [
@@ -12,7 +12,7 @@ const TABS = [
   { href: "/games", label: "Games", icon: List, match: (p: string) => p.startsWith("/games") || p.includes("/game/") },
   { href: "/train", label: "Train", icon: Target, match: (p: string) => p.startsWith("/train") },
   { href: "/coach", label: "Coach", icon: Cap, match: (p: string) => p.startsWith("/coach") || p.endsWith("/coach") },
-  { href: "/search", label: "Explore", icon: Compass, match: (p: string) => p.startsWith("/search") || p.startsWith("/compare") },
+  { href: "/legends", label: "Legends", icon: Trophy, match: (p: string) => p.startsWith("/legends") },
 ];
 
 export function TopBar() {

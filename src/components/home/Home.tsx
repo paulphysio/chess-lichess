@@ -14,7 +14,8 @@ import { SetMeForm } from "../me/SetMe";
 import { Avatar } from "../Avatar";
 import { GameRow, gameHref } from "../GameRow";
 import { Button, ResultDot, Section, TitleBadge } from "../ui";
-import { ArrowRight, Brain, Cap, ChevronRight, Eye, Gift, Target, Zap } from "../icons";
+import { ArrowRight, Book, ChevronRight, Gift, Sparkles, Target, Trophy, Zap } from "../icons";
+import { LEGEND_GAMES, legendOf } from "@/lib/legends";
 import { PlatformIcon } from "../PlatformIcon";
 import { Board } from "../board/Board";
 import { buildPlies } from "@/lib/replay";
@@ -28,14 +29,17 @@ export function Home() {
 
 /* ---------------- First visit ---------------- */
 
-const FEATURES = [
-  { icon: Zap, title: "Review every game", body: "Stockfish runs in your browser: accuracy, brilliant moves, blunders and the move you should have played." },
-  { icon: Target, title: "Puzzles from your own mistakes", body: "Every blunder becomes a puzzle, brought back with spaced repetition until the pattern sticks." },
-  { icon: Cap, title: "A coach that reads your games", body: "Your weakest phase, the mistakes you repeat, positional habits, and a plan to climb toward master." },
-  { icon: Brain, title: "Tilt & clock detectors", body: "Find out when to stop playing and where your time goes." },
-  { icon: Eye, title: "Scout any opponent", body: "Their openings, their weak lines, how they react to pressure — before you play them." },
-  { icon: Gift, title: "Your chess, wrapped", body: "A story of your year: best wins, nemesis, signature opening. Built to share." },
+const STEPS = [
+  { title: "Save your username", body: "Chess.com or Lichess. No sign-up — it stays on this device." },
+  { title: "Play, then come back", body: "Every game gets a full engine review: accuracy, brilliant moves and what you should have played." },
+  { title: "Train what went wrong", body: "Your mistakes become puzzles, and a coach builds your plan — openings, middlegames, endgames." },
 ];
+
+/** A legend game that changes every day. */
+function legendOfTheDay() {
+  const day = Math.floor(Date.now() / 86400000);
+  return LEGEND_GAMES[day % LEGEND_GAMES.length];
+}
 
 function Welcome() {
   return (
@@ -67,17 +71,22 @@ function Welcome() {
         </div>
       </div>
 
-      <div className="mt-20 grid gap-x-12 gap-y-0 border-t border-line sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map((f, i) => (
-          <div key={f.title} className="rise flex gap-4 border-b border-line py-6" style={{ animationDelay: `${i * 60}ms` }}>
-            <f.icon className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-            <div>
-              <div className="font-semibold">{f.title}</div>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{f.body}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+      <section className="mt-16 border-t border-line pt-10">
+        <div className="kicker">How it works</div>
+        <ol className="mt-6 grid gap-8 sm:grid-cols-3">
+          {STEPS.map((st, i) => (
+            <li key={st.title} className="rise flex gap-4" style={{ animationDelay: `${i * 80}ms` }}>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-gold/40 font-display text-lg italic text-gold">{i + 1}</span>
+              <div>
+                <div className="font-semibold">{st.title}</div>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{st.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <LegendTeaser />
 
       <div className="py-16 text-center">
         <div className="text-sm text-muted">Try it on a famous player</div>
@@ -132,8 +141,10 @@ function Hub({ me }: { me: Me }) {
         </button>
       </header>
 
+      <CoachNote me={me} last={last} reviewed={!!lastReview} due={due} loading={state.status === "loading"} />
+
       {data && (
-        <div className="no-scrollbar -mx-4 mt-6 flex divide-x divide-line overflow-x-auto px-4">
+        <div className="no-scrollbar -mx-4 mt-8 flex divide-x divide-line overflow-x-auto px-4">
           {data.ratings
             .filter((r) => r.current && ["bullet", "blitz", "rapid", "daily", "classical"].includes(r.key))
             .map((r) => (
@@ -164,11 +175,23 @@ function Hub({ me }: { me: Me }) {
         {data && last && <LastGame me={me} game={last} reviewed={!!lastReview} acc={lastReview ? (last.color === "white" ? lastReview.white.acc : lastReview.black.acc) : undefined} />}
       </section>
 
-      {/* Quick actions */}
-      <section className="mt-10 grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <Action href="/train" icon={<Target />} title="Train" sub={due ? `${due} puzzle${due > 1 ? "s" : ""} due` : puzzles.length ? "All caught up" : "From your mistakes"} hot={due > 0} />
-        <Action href="/coach" icon={<Cap />} title="Coach" sub="Your plan to improve" />
-        <Action href={`${base}/recap`} icon={<Gift />} title="Recap" sub="Your chess, wrapped" />
+      {/* The path: one clear order of things to do */}
+      <section className="mt-10">
+        <div className="kicker">Your path</div>
+        <ol className="mt-3 divide-y divide-line border-y border-line">
+          <Step n={1} href="/games" icon={<Zap />} title="Review your games" sub={lastReview ? "Last game reviewed" : "Find out why you won or lost"} done={!!lastReview} />
+          <Step n={2} href="/train" icon={<Target />} title="Fix your mistakes" sub={due ? `${due} puzzle${due > 1 ? "s" : ""} waiting` : puzzles.length ? "All caught up today" : "Built from your reviewed games"} done={puzzles.length > 0 && !due} hot={due > 0} />
+          <Step n={3} href="/train?tab=openings" icon={<Book />} title="Learn the plans" sub="Openings, middlegames and endgames — with a coach" />
+          <Step n={4} href="/legends" icon={<Trophy />} title="Think like a legend" sub="Guess the moves of Tal, Fischer, Kasparov…" />
+        </ol>
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <Link href="/coach" className="text-muted underline-offset-4 hover:text-text hover:underline">
+            Your coaching report →
+          </Link>
+          <Link href={`${base}/recap`} className="inline-flex items-center gap-1.5 text-muted underline-offset-4 hover:text-text hover:underline">
+            <Gift className="h-3.5 w-3.5" /> Your chess, wrapped
+          </Link>
+        </div>
       </section>
 
       {data && data.games.length > 1 && (
@@ -193,16 +216,93 @@ function Hub({ me }: { me: Me }) {
   );
 }
 
-function Action({ href, icon, title, sub, hot }: { href: string; icon: React.ReactNode; title: string; sub: string; hot?: boolean }) {
+function Step({ n, href, icon, title, sub, done, hot }: { n: number; href: string; icon: React.ReactNode; title: string; sub: string; done?: boolean; hot?: boolean }) {
   return (
-    <Link href={href} className="group flex items-center gap-4 py-4 transition sm:px-5 sm:first:pl-0">
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full [&>svg]:h-5 [&>svg]:w-5 ${hot ? "bg-gold text-black" : "bg-surface text-gold"}`}>{icon}</span>
-      <div className="min-w-0 flex-1">
-        <div className="font-semibold">{title}</div>
-        <div className={`truncate text-xs ${hot ? "text-gold" : "text-muted"}`}>{sub}</div>
+    <li>
+      <Link href={href} className="group flex items-center gap-4 py-4">
+        <span
+          className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-lg italic transition ${
+            done ? "bg-win/15 text-win" : hot ? "bg-gold text-black" : "border border-line-strong text-gold"
+          }`}
+        >
+          {done ? "✓" : n}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 font-semibold">
+            {title}
+            <span className="text-faint [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>
+          </div>
+          <div className={`truncate text-xs ${hot ? "text-gold" : "text-muted"}`}>{sub}</div>
+        </div>
+        <ChevronRight className="h-4 w-4 text-faint transition group-hover:translate-x-0.5" />
+      </Link>
+    </li>
+  );
+}
+
+/** One sentence from the coach: the single most useful thing to do right now. */
+function CoachNote({ me, last, reviewed, due, loading }: { me: Me; last?: Game; reviewed: boolean; due: number; loading: boolean }) {
+  const lg = legendOfTheDay();
+  let text: React.ReactNode;
+  let cta: { href: string; label: string };
+  if (loading) return <div className="shimmer mt-8 h-24 rounded-2xl" />;
+  if (last && !reviewed) {
+    text = (
+      <>
+        Your game against <span className="text-text">{last.opponent.username}</span> hasn&apos;t been reviewed yet. Let&apos;s see what really happened.
+      </>
+    );
+    cta = { href: gameHref(me.platform, me.username, last), label: "Review it now" };
+  } else if (due) {
+    text = (
+      <>
+        You have <span className="text-text">{due} mistake{due > 1 ? "s" : ""}</span> from your own games ready to fix. A few minutes now saves you points later.
+      </>
+    );
+    cta = { href: "/train", label: "Fix them" };
+  } else {
+    text = (
+      <>
+        You&apos;re up to date. Today&apos;s legend: play as <span className="text-text">{legendOf(lg.legend).name}</span> in <span className="italic text-text">{lg.title}</span> and see how many moves you can find.
+      </>
+    );
+    cta = { href: `/legends/${lg.id}`, label: "Play as " + legendOf(lg.legend).name.split(" ").pop() };
+  }
+  return (
+    <div className="rise relative mt-8 overflow-hidden rounded-2xl border border-line bg-[linear-gradient(135deg,rgb(232_180_79/0.10),transparent_55%)] p-5">
+      <div className="flex items-center gap-2 text-xs text-gold">
+        <span className="relative grid h-5 w-5 place-items-center">
+          <span className="absolute inset-0 animate-ping rounded-full bg-gold/25" />
+          <Sparkles className="relative h-3.5 w-3.5" />
+        </span>
+        Your coach
       </div>
-      <ChevronRight className="h-4 w-4 text-faint transition group-hover:translate-x-0.5" />
-    </Link>
+      <p className="mt-2 max-w-xl text-[length:calc(17px*var(--ts))] leading-relaxed text-muted">{text}</p>
+      <div className="mt-4">
+        <Button href={cta.href}>
+          {cta.label} <ArrowRight className="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function LegendTeaser() {
+  const lg = legendOfTheDay();
+  return (
+    <section className="mt-14 border-t border-line pt-10">
+      <div className="kicker">Or start with the greats</div>
+      <Link href="/legends" className="group mt-4 flex items-center gap-4">
+        <Trophy className="h-6 w-6 shrink-0 text-gold" />
+        <div className="min-w-0 flex-1">
+          <div className="font-display text-2xl tracking-tight">Play as Tal, Fischer, Kasparov…</div>
+          <div className="text-sm text-muted">
+            Today: <span className="italic">{lg.title}</span> — guess every move {legendOf(lg.legend).name} played.
+          </div>
+        </div>
+        <ChevronRight className="h-4 w-4 shrink-0 text-faint transition group-hover:translate-x-0.5" />
+      </Link>
+    </section>
   );
 }
 
