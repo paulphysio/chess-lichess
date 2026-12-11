@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useFitOnOpen } from "@/lib/useFitOnOpen";
 import { Chess } from "chess.js";
 import { GOAL_TEXT, LESSONS, type Lesson } from "@/lib/lessons";
 import { Guided, type Ply } from "./Guided";
@@ -86,8 +87,9 @@ function LessonView({ lesson, onBack, onNext, onResult }: { lesson: Lesson; onBa
     return { fen: c.fen(), prefix: pre };
   }, [lesson]);
 
+  const fitRef = useFitOnOpen<HTMLDivElement>();
   return (
-    <div className="mt-6">
+    <div ref={fitRef} className="mt-6 scroll-mt-20">
       <div className="flex items-center gap-3">
         <button onClick={onBack} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface" aria-label="Back to lessons">
           <ArrowLeft className="h-4 w-4" />

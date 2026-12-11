@@ -27,18 +27,18 @@ export function TopBar() {
             Chess<span className="text-gold">Lens</span>
           </span>
         </Link>
-        <nav className="ml-6 hidden items-center gap-1 text-sm md:flex">
-          {TABS.slice(0, 4).map((t) => (
-            <Link key={t.href} href={t.href} className={`rounded-full px-3.5 py-1.5 transition ${t.match(path) ? "bg-surface text-text" : "text-muted hover:text-text"}`}>
+        <nav className="ml-4 hidden items-center gap-0.5 text-sm md:flex lg:ml-6 lg:gap-1">
+          {TABS.map((t) => (
+            <Link key={t.href} href={t.href} className={`rounded-full px-3 py-1.5 transition lg:px-3.5 ${t.match(path) ? "bg-surface text-text" : "text-muted hover:text-text"}`}>
               {t.label}
             </Link>
           ))}
-          <Link href="/compare" className={`rounded-full px-3.5 py-1.5 transition ${path.startsWith("/compare") ? "bg-surface text-text" : "text-muted hover:text-text"}`}>
+          <Link href="/compare" className={`hidden rounded-full px-3.5 py-1.5 transition xl:block ${path.startsWith("/compare") ? "bg-surface text-text" : "text-muted hover:text-text"}`}>
             Compare
           </Link>
         </nav>
-        <div className="ml-auto hidden w-full max-w-xs md:block">{path !== "/search" && <SearchBox compact />}</div>
-        <div className="ml-auto flex items-center gap-2 md:hidden">
+        <div className="ml-auto hidden w-full max-w-xs lg:block">{path !== "/search" && <SearchBox compact />}</div>
+        <div className="ml-auto flex items-center gap-2 lg:ml-3">
           {me && (
             <Link
               href={`/${me.platform}/${encodeURIComponent(me.username)}`}
@@ -47,7 +47,7 @@ export function TopBar() {
               {me.username}
             </Link>
           )}
-          <Link href="/search" aria-label="Search" className="grid h-9 w-9 place-items-center rounded-full bg-surface text-muted">
+          <Link href="/search" aria-label="Search" className="grid h-9 w-9 place-items-center rounded-full bg-surface text-muted lg:hidden">
             <Search className="h-4 w-4" />
           </Link>
         </div>

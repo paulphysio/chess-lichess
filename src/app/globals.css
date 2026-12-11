@@ -144,7 +144,11 @@ body {
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 
 /* Board coordinates & pieces render crisper with this */
-.board-wrap { touch-action: manipulation; }
+/* Never let a board be taller than the screen: cap its width by the viewport height minus the
+   surrounding chrome (top bar, player names, controls, and on phones the bottom tab bar). */
+:root { --board-chrome: 290px; }
+@media (max-width: 767px) { :root { --board-chrome: 250px; } }
+.board-wrap { touch-action: manipulation; max-width: max(200px, calc(100svh - var(--board-chrome))); margin-inline: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }

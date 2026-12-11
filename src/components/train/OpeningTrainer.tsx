@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useFitOnOpen } from "@/lib/useFitOnOpen";
 import { Chess } from "chess.js";
 import type { Me } from "@/lib/storage";
 import { usePlayer } from "@/lib/usePlayer";
@@ -277,6 +278,7 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
       </div>
   );
 
+  const fitRef = useFitOnOpen<HTMLDivElement>();
   if (finished) {
     const length = Math.max(6, 15 - bookUserMoves);
     return (
@@ -333,7 +335,7 @@ function Course({ op, done, onFinish, onBack }: { op: Opening; done: string[]; o
   }
 
   return (
-    <div className="mt-6">
+    <div ref={fitRef} className="mt-6 scroll-mt-20">
       {header}
 
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,520px)_1fr] lg:gap-10">
